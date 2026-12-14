@@ -18,7 +18,7 @@ const BOOKS = [
  ['Judas','jud'],['Apocalipsis','ap apoc']
 ];
 const OT = 39;
-const APPV = 18;
+const APPV = 19;
 const NAV = [
  ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
  ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['introducciones','Introducción a los libros'],['nombres','Significado de los nombres'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
@@ -490,7 +490,7 @@ async function vIntro(V){
    <h2 class="ihd">Cristo en ${esc(name)}</h2><p class="ipar icris card">${esc(x.c)}</p>
    <div class="row" style="margin:18px 0 8px;flex-wrap:wrap">
      <button class="gold" id="iRead">${ic('biblia')} Leer ${esc(name)} 1</button>
-     <button id="iCom">${ic('comentarios')} Comentario de Matthew Henry</button>
+     <button id="iCom">${ic('comentarios')} Comentario bíblico</button>
    </div>
    <div class="row" style="justify-content:space-between;margin-top:14px">
      ${b > 1 ? `<button class="ghost" data-intro="${b - 1}">← ${esc(BOOKS[b-2][0])}</button>` : '<span></span>'}
@@ -830,7 +830,7 @@ function verseMenu(id, focusNote){
   const [b, c, v] = pv(id), t = verseText(id), ref = refName(b, c, v);
   const notes = Object.entries(S.notes).filter(([, n]) => n.ref === id);
   sheet(`<h3>${esc(ref)}</h3><p style="font-family:var(--read)">${esc(t)}</p>
-   <div class="row"><button class="pri" id="mBm">${S.bookmarks[id] ? 'Quitar marcador' : 'Agregar marcador'}</button><button id="mCp">Copiar versículo</button><button id="mAs">Preguntar al asistente</button><button id="mCm">Comentario de Matthew Henry</button></div>
+   <div class="row"><button class="pri" id="mBm">${S.bookmarks[id] ? 'Quitar marcador' : 'Agregar marcador'}</button><button id="mCp">Copiar versículo</button><button id="mAs">Preguntar al asistente</button><button id="mCm">Comentario bíblico</button></div>
    <label>Resaltar</label><div class="row">${[1,2,3].map(k => `<button class="sw" style="background:var(--h${k})" data-h="${k}" aria-label="Color ${k}"></button>`).join('')}<button data-h="0">Quitar</button></div>
    <label for="nTxt">Nueva nota</label><textarea id="nTxt" placeholder="Observación, pregunta, aplicación…"></textarea>
    <label for="nTags">Etiquetas (separadas por coma)</label><input id="nTags" placeholder="doctrina, predicación">
@@ -1572,111 +1572,72 @@ function validateReport(bks){
    ${issues.length ? `<details><summary>${issues.length} aviso${issues.length === 1 ? '' : 's'} de cobertura</summary><ul class="small">${issues.slice(0, 80).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '<p class="small">Estructura completa: libros y capítulos coinciden con el canon de 66 libros.</p>'}`;
 }
 
-/* ---- Comentario bíblico (Matthew Henry) ---- */
-const MH = {}, MHL = {};
-function loadMH(b){
-  if(MH[b]) return Promise.resolve(MH[b]);
-  if(!MHL[b]) MHL[b] = fetch('data/mh/' + b + '.json').then(r => { if(!r.ok) throw 0; return r.json(); }).then(d => MH[b] = d).catch(() => { delete MHL[b]; return null; });
-  return MHL[b];
+/* ---- Comentario bíblico en español (Poole, Gill, Barnes — trad. La suma de la Palabra, CC BY 4.0) ---- */
+const CMA = {
+  poole: {n:'Matthew Poole', d:'Matthew Poole (1624–1679), <i>Comentario de la Santa Biblia</i>: notas breves y claras, versículo por versículo.'},
+  gill: {n:'John Gill', d:'John Gill (1697–1771), <i>Exposición de toda la Biblia</i>: comentario extenso, con mucho trasfondo judío y del idioma original.'},
+  barnes: {n:'Albert Barnes', d:'Albert Barnes (1798–1870), <i>Notas sobre el Nuevo Testamento</i>: explicaciones prácticas para el lector común.'}
+};
+const CMD = {}; let CMCOB = null;
+const loadCob = () => CMCOB || (CMCOB = fetch('data/com/cobertura.json?v=' + APPV).then(r => r.json()).catch(() => { CMCOB = null; return {}; }));
+function loadCm(a, b){
+  const k = a + '/' + b;
+  if(!CMD[k]) CMD[k] = fetch('data/com/' + k + '.json?v=' + APPV).then(r => { if(!r.ok) throw 0; return r.json(); }).catch(() => { delete CMD[k]; return null; });
+  return CMD[k];
 }
-function openComment(b, c, v){ state.cm = {b, c, v:v || 0}; go('comentarios'); }
-const mhIn = (r, v) => { if(r === 'intro' || !v) return false; const [a, z] = r.split('-').map(Number); return v >= a && v <= (z || a); };
+function openComment(b, c, v){ state.cm = {b, c:Math.max(1, c || 1), v:v || 0}; go('comentarios'); }
 function vComment(V){
-  const B = BIBLE(), cur = state.cm || (state.cm = {b:S.prof.last.b, c:S.prof.last.c, v:0}), {b, c} = cur;
+  const B = BIBLE(), cur = state.cm || (state.cm = {b:S.prof.last.b, c:S.prof.last.c || 1, v:0});
+  if(cur.c < 1) cur.c = 1;
+  const {b, c} = cur;
   V.innerHTML = `<section class="band"><div class="wrap" style="max-width:820px">
    <h1>Comentario bíblico</h1>
    <div class="rbar" style="grid-template-columns:minmax(0,1fr) 5.5em">
      <select id="cmB" aria-label="Libro">${BOOKS.map(([n], i) => `<option value="${i+1}" ${i+1 === b ? 'selected' : ''}>${n}</option>`).join('')}</select>
-     <select id="cmC" aria-label="Capítulo"><option value="0" ${c === 0 ? 'selected' : ''}>Intro</option>${B[b-1].map((_, i) => `<option value="${i+1}" ${i+1 === c ? 'selected' : ''}>${i+1}</option>`).join('')}</select>
+     <select id="cmC" aria-label="Capítulo">${B[b-1].map((_, i) => `<option value="${i+1}" ${i+1 === c ? 'selected' : ''}>${i+1}</option>`).join('')}</select>
    </div>
-   <div class="note small" style="margin:14px 0">Matthew Henry (1662–1714), <i>Commentary on the Whole Bible</i>, en inglés original (dominio público, vía Open Christian Data). Es un comentario protestante clásico de tradición trinitaria: en temas como la Deidad o la fórmula bautismal puede diferir de la doctrina apostólica unicitaria. Úsalo como recurso de estudio, siempre a la luz de las Escrituras.</div>
+   <div class="row" id="cmA" style="margin-top:12px" role="tablist" aria-label="Comentarista"></div>
+   <div class="note small" id="cmNote" style="margin:14px 0"></div>
    <div id="cmOut"><p class="mute">Cargando el comentario…</p></div>
-   <div class="row" style="justify-content:space-between;margin-top:18px"><button id="cmP">← Anterior</button><button id="cmR">Leer ${esc(c ? refName(b, c) : BOOKS[b-1][0])}</button><button id="cmN">Siguiente →</button></div>
+   <div class="row" style="justify-content:space-between;margin-top:18px"><button id="cmP">← Anterior</button><button id="cmR">Leer ${esc(refName(b, c))}</button><button id="cmN">Siguiente →</button></div>
   </div></section>`;
   $('#cmB').onchange = e => { state.cm = {b:+e.target.value, c:1, v:0}; render(); window.scrollTo(0, 0); };
   $('#cmC').onchange = e => { state.cm = {b, c:+e.target.value, v:0}; render(); window.scrollTo(0, 0); };
-  const step = d => { let nb = b, nc = c + d; if(nc < 0){ nb = b - 1; if(nb < 1) return; nc = B[nb-1].length; } else if(nc > B[b-1].length){ nb = b + 1; if(nb > 66) return; nc = 0; } state.cm = {b:nb, c:nc, v:0}; render(); window.scrollTo(0, 0); };
+  const step = d => { let nb = b, nc = c + d; if(nc < 1){ nb = b - 1; if(nb < 1) return; nc = B[nb-1].length; } else if(nc > B[b-1].length){ nb = b + 1; if(nb > 66) return; nc = 1; } state.cm = {b:nb, c:nc, v:0}; render(); window.scrollTo(0, 0); };
   $('#cmP').onclick = () => step(-1); $('#cmN').onclick = () => step(1);
-  $('#cmR').onclick = () => openPassage(b, Math.max(1, c), cur.v || undefined);
-  loadMH(b).then(d => {
-    const out = $('#cmOut'); if(!out || state.cm !== cur) return;
-    if(!d){ out.innerHTML = `<p class="mute">${b === 22 ? 'La fuente digital libre de Matthew Henry no incluye Cantares.' : 'No se pudo cargar el comentario de este libro.'}</p>`; return; }
-    const rows = d.filter(r => r[0] === c);
-    if(!rows.length){ out.innerHTML = '<p class="mute">Matthew Henry no tiene comentario separado para este capítulo.</p>'; return; }
-    out.innerHTML = rows.map((r, i) => {
-      const k = `${b}.${c}.${r[1]}`, open = mhIn(r[1], cur.v) || (rows.length === 1);
-      const title = r[1] === 'intro' ? (c ? 'Introducción al capítulo' : 'Introducción al libro') : `${refName(b, c)}:${r[1]}`;
-      return `<article class="card mh ${open ? 'open' : ''}" data-k="${esc(k)}" data-i="${i}" id="mh${i}">
-        <div class="mh-h"><h3>${esc(title)}</h3><span class="mute small">${Math.round(r[2].split(/\s+/).length / 200) || 1} min</span></div>
-        <div class="mh-b">${mhParas(r[2], k)}</div>
-        <div class="row mh-a"><button class="mh-more">${open ? 'Mostrar menos' : 'Leer todo'}</button><button class="gold mh-tr">${ic('comentarios')} Traducir al español</button></div>
-      </article>`;
-    }).join('');
-    out.querySelectorAll('.mh').forEach(card => {
-      const r = rows[+card.dataset.i];
-      card.querySelector('.mh-more').onclick = e => { card.classList.toggle('open'); e.target.textContent = card.classList.contains('open') ? 'Mostrar menos' : 'Leer todo'; };
-      card.querySelector('.mh-tr').onclick = e => mhTranslate(card, r[2], card.dataset.k, e.currentTarget);
-      const cached = mhCached(card.dataset.k); if(cached) mhShow(card, r[2], cached);
+  $('#cmR').onclick = () => openPassage(b, c, cur.v || undefined);
+  loadCob().then(cob => {
+    if(state.cm !== cur || !$('#cmA')) return;
+    const has = a => (cob[a] && cob[a][b] || []).includes(c);
+    const avail = Object.keys(CMA).filter(has);
+    let a = localStorage.getItem('bb.cmA') || 'poole';
+    if(!has(a)) a = avail[0] || a;
+    $('#cmA').innerHTML = Object.keys(CMA).filter(x => x !== 'barnes' || b > 39).map(x => `<button role="tab" data-a="${x}" class="${x === a ? 'pri' : ''}" aria-selected="${x === a}" ${has(x) ? '' : 'disabled title="Aún no traducido para este capítulo"'}>${CMA[x].n}</button>`).join('');
+    $('#cmA').querySelectorAll('button').forEach(bt => bt.onclick = () => { try{ localStorage.setItem('bb.cmA', bt.dataset.a); }catch(e){} render(); });
+    $('#cmNote').innerHTML = `${CMA[a].d} Traducción al español: <a href="https://somadapalavra.com.br/es/" target="_blank" rel="noopener">La suma de la Palabra</a> (somadapalavra.com.br), CC BY 4.0; original en dominio público. Son comentaristas protestantes de tradición trinitaria: en temas como la Deidad o la fórmula bautismal pueden diferir de la doctrina apostólica unicitaria. Úsalo como recurso de estudio, siempre a la luz de las Escrituras.`;
+    const out = $('#cmOut');
+    if(!avail.length){ out.innerHTML = `<p class="mute">Este capítulo todavía no está traducido al español. La traducción de estos comentarios avanza cada noche; mientras tanto puedes ver otros libros.</p>`; return; }
+    loadCm(a, b).then(d => {
+      if(state.cm !== cur || !$('#cmOut')) return;
+      const rows = (d || []).filter(r => r[0] === c);
+      if(!rows.length){ out.innerHTML = '<p class="mute">No se pudo cargar el comentario de este capítulo.</p>'; return; }
+      out.innerHTML = rows.map((r, i) => {
+        const long = r[2].length > 700, open = !long || r[1] === cur.v;
+        return `<article class="card mh ${open ? 'open' : ''}" data-i="${i}" data-v="${r[1]}">
+          <div class="mh-h"><h3>${esc(refName(b, c))}:${r[1]}</h3><span class="mute small">${Math.round(r[2].split(/\s+/).length / 200) || 1} min</span></div>
+          <div class="mh-b">${mhParas(r[2])}</div>
+          ${long ? `<div class="row mh-a"><button class="mh-more">${open ? 'Mostrar menos' : 'Leer todo'}</button></div>` : ''}
+        </article>`;
+      }).join('') + `<p class="small mute" style="margin-top:14px">${CMA[a].n} · Traducción: La suma de la Palabra (somadapalavra.com.br), CC BY 4.0.</p>`;
+      out.querySelectorAll('.mh-more').forEach(btn => btn.onclick = () => { const card = btn.closest('.mh'); card.classList.toggle('open'); btn.textContent = card.classList.contains('open') ? 'Mostrar menos' : 'Leer todo'; });
+      const tgt = cur.v && (out.querySelector(`.mh[data-v="${cur.v}"]`) || [...out.querySelectorAll('.mh')].reverse().find(x => +x.dataset.v < cur.v));
+      if(tgt) setTimeout(() => tgt.scrollIntoView({block:'start', behavior:'smooth'}), 60);
     });
-    const tgt = out.querySelector('.mh.open[data-i]:not([data-i="0"])') || null;
-    if(cur.v && tgt) setTimeout(() => tgt.scrollIntoView({block:'start', behavior:'smooth'}), 60);
   });
 }
-const mhSplit = t => t.split('\n').map(x => x.trim()).filter(Boolean);
-function mhParas(t){ return mhSplit(t).map(p => `<p>${esc(p)}</p>`).join(''); }
-function mhCached(k){ try{ const x = localStorage.getItem('bb.mh.' + k); return x ? JSON.parse(x) : null; }catch(e){ return null; } }
-function mhShow(card, en, es){
-  card.querySelector('.mh-b').innerHTML = es.map(p => `<p>${esc(p)}</p>`).join('') + `<details class="small"><summary>Texto original (inglés)</summary>${mhParas(en)}</details>`;
-  const b = card.querySelector('.mh-tr'); b.textContent = 'Traducido (automático)'; b.disabled = true; b.classList.remove('gold');
-  card.classList.add('open'); card.querySelector('.mh-more').textContent = 'Mostrar menos';
-}
-async function mhTranslate(card, en, k, btn){
-  const ps = mhSplit(en);
-  // 1) dentro de Claude: traducción con Claude, guardada para todos
-  if(inClaude()){
-    try{ const db = await window.claude.use('db'); const sn = db && await db.doc('comentario/' + k.replace(/\./g, '_')).get(); if(sn && sn.exists){ const es = sn.data().es; try{ localStorage.setItem('bb.mh.' + k, JSON.stringify(es)); }catch(e){} mhShow(card, en, es); return; } }catch(e){}
-    const sample = await getSample();
-    if(sample){
-      btn.disabled = true; const es = []; let batch = [], size = 0;
-      const flush = async () => {
-        if(!batch.length) return;
-        btn.textContent = `Traduciendo… ${Math.round(es.length / ps.length * 100)}%`;
-        const res = await sample(`Traduce al español estos párrafos del comentario bíblico de Matthew Henry (1708). Traduce con fidelidad, en español claro y respetuoso, sin añadir ni quitar nada. Escribe las referencias bíblicas con el nombre del libro en español (por ejemplo, Romanos 8:1). Responde solo con un arreglo JSON de ${batch.length} cadenas, una por párrafo, en el mismo orden.\n\n${JSON.stringify(batch)}`, {modelTier:'quick'});
-        const m = (res.text || '').match(/\[[\s\S]*\]/); const arr = m ? JSON.parse(m[0]) : null;
-        if(!Array.isArray(arr) || arr.length !== batch.length) throw new Error('formato');
-        es.push(...arr.map(String)); batch = []; size = 0;
-      };
-      try{
-        for(const p of ps){ if(size + p.length > 5000) await flush(); batch.push(p); size += p.length; }
-        await flush();
-        try{ localStorage.setItem('bb.mh.' + k, JSON.stringify(es)); }catch(e){}
-        try{ const db = await window.claude.use('db'); if(db) await db.doc('comentario/' + k.replace(/\./g, '_')).set({es, auto:true, t:now()}); }catch(e){}
-        mhShow(card, en, es); return;
-      }catch(e){ btn.disabled = false; btn.textContent = 'Reintentar traducción'; toast('No se pudo traducir ahora'); return; }
-    }
-  }
-  // 2) traductor del navegador (Chrome, en el dispositivo)
-  if('Translator' in self){
-    try{
-      const av = await Translator.availability({sourceLanguage:'en', targetLanguage:'es'});
-      if(av !== 'unavailable'){
-        btn.disabled = true; btn.textContent = av === 'available' ? 'Traduciendo…' : 'Preparando traductor…';
-        const lim = (pr, ms) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no(new Error('tiempo')), ms))]);
-        const tr = await lim(Translator.create({sourceLanguage:'en', targetLanguage:'es'}), 25000);
-        const es = []; for(const p of ps){ es.push(await lim(tr.translate(p), 20000)); btn.textContent = `Traduciendo… ${Math.round(es.length / ps.length * 100)}%`; }
-        try{ localStorage.setItem('bb.mh.' + k, JSON.stringify(es)); }catch(e){}
-        mhShow(card, en, es); return;
-      }
-    }catch(e){ btn.disabled = false; btn.textContent = 'Traducir al español'; }
-  }
-  // 3) Google Traductor, por partes
-  const parts = []; let cur = '';
-  for(const p of ps){ if(cur && (cur.length + p.length) > 4200){ parts.push(cur); cur = ''; } cur += (cur ? '\n\n' : '') + p; }
-  if(cur) parts.push(cur);
-  card.classList.add('open'); card.querySelector('.mh-more').textContent = 'Mostrar menos';
-  let box = card.querySelector('.mh-g'); if(!box){ box = document.createElement('div'); box.className = 'mh-g'; card.appendChild(box); }
-  box.innerHTML = `<p class="small mute">Se abrirá Google Traductor con el texto ya traducido${parts.length > 1 ? `, en ${parts.length} partes` : ''}:</p><div class="row">${parts.map((t, i) => `<a class="btnl" target="_blank" rel="noopener" href="https://translate.google.com/?sl=en&tl=es&op=translate&text=${encodeURIComponent(t)}">${parts.length > 1 ? 'Parte ' + (i + 1) : 'Abrir traducción'}</a>`).join('')}</div>`;
-}
+const mhParas = t => t.split(/\n\s*\n/).map(x => x.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean)
+  .reduce((a, p) => { if(a.length && /^[a-záéíóúñü(]/.test(p) && !/[.:;!?»)]$/.test(a[a.length-1])) a[a.length-1] += ' ' + p; else a.push(p); return a; }, [])
+  .map(p => `<p>${esc(p)}</p>`).join('');
 
 /* ---- Videos ---- */
 const VREC = [

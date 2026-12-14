@@ -7,7 +7,7 @@ También existe una copia como artifact de Claude (slug 9c8d8b2c-b4bf-472b-b945-
 ## Estructura
 - `app.js`: SPA en JS puro (rutas con hash, `render()` en `#view`).
 - `styles.css`, `index.html`, `sw.js` (service worker), `manifest.webmanifest`.
-- `data/`: Biblias de dominio público (rv1909, rv1865…), Strong, diccionario, lugares, personajes, intro.json, nombres.json, Matthew Henry (`data/mh`).
+- `data/`: Biblias de dominio público (rv1909, rv1865…), Strong, diccionario, lugares, personajes, intro.json, nombres.json, comentarios en español `data/com/<poole|gill|barnes>/<libro>.json` (Poole, Gill, Barnes; trad. La suma de la Palabra, CC BY 4.0; se actualizan con `tools/comentarios.py`).
 - `icons/icon.svg`: fuente del icono (Biblia abierta con lupa, texto «Biblioteca Bíblica»).
 
 ## Al publicar una versión nueva (siempre)
