@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca Bíblica</title>
+<link rel="artifact-thumbnail" href="img/thumb.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#101C2C">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Biblioteca">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="claude:search" content="Biblioteca Bíblica es una aplicación de estudio de la Biblia en español: lector por libro y capítulo, concordancia y búsqueda, notas, marcadores, resaltados, predicaciones y estudios doctrinales. Usa versiones gratuitas de dominio público (Reina-Valera 1909 y 1865) y modernas con licencia libre (Palabra de Dios para ti, Biblia en Español Sencillo), con títulos de sección y título de cada libro, con comparación lado a lado, quince estudios doctrinales, un diccionario de palabras bíblicas y antiguas, el diccionario Strong griego y hebreo traducido al español, un atlas con mapa de lugares bíblicos, una cronología, personajes y genealogías con árbol familiar, texto hebreo y griego palabra por palabra con números Strong, lectura en voz alta, y un asistente que responde citando el texto bíblico. Portada e inicio con fotografías. Diseño sobrio en azul noche, marfil y dorado, parecido a una biblioteca académica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>if(/\.netlify\.app$/.test(location.hostname))document.documentElement.classList.add("nfb")</script>
+</head>
+<body>
+<div id="shell">
+  <aside id="side">
+    <a class="brand" href="#inicio">
+      <img src="icons/icon-192.png" alt="" class="blogo">
+      <span><b>Biblioteca Bíblica</b><small>Estudio · Doctrina · Conocimiento</small></span>
+    </a>
+    <nav id="nav"></nav>
+    <p class="sync" id="sync">Guardado en este navegador</p>
+  </aside>
+  <main id="main">
+    <header id="top">
+      <button id="menuBtn" class="icon" aria-label="Abrir menú">☰</button>
+      <form id="gsearch" role="search"><input id="gq" type="search" placeholder="Buscar palabra o referencia (ej. Juan 3:16)" aria-label="Buscador global"></form>
+    </header>
+    <div id="view"></div>
+  </main>
+  <nav id="bottom"></nav>
+</div>
+<div id="loading" class="splash">
+  <img src="img/portada.jpg" alt="" class="sp-bg">
+  <div class="sp-in">
+    <h1>Biblioteca<br>Bíblica</h1>
+    <p class="sp-sub">Estudio · Doctrina · Conocimiento</p>
+    <blockquote class="sp-v">«Y conoceréis la verdad, y la verdad os libertará.»<cite>Juan 8:32</cite></blockquote>
+    <button id="spGo" class="sp-go" disabled><span id="prog">Cargando…</span></button>
+  </div>
+</div>
+<div id="drawer" hidden></div>
+<div id="sheet" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

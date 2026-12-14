@@ -1,0 +1,1448 @@
+{
+'use strict';
+/* ========== Datos fijos ========== */
+const BOOKS = [
+ ['Génesis','gn gen'],['Éxodo','ex exo'],['Levítico','lv lev'],['Números','nm num'],['Deuteronomio','dt deut'],
+ ['Josué','jos'],['Jueces','jue jc'],['Rut','rt'],['1 Samuel','1s 1sam 1sa'],['2 Samuel','2s 2sam 2sa'],
+ ['1 Reyes','1r 1re 1rey'],['2 Reyes','2r 2re 2rey'],['1 Crónicas','1cr 1cro'],['2 Crónicas','2cr 2cro'],['Esdras','esd'],
+ ['Nehemías','neh'],['Ester','est'],['Job','jb'],['Salmos','sal sl salmo'],['Proverbios','pr prov pro'],
+ ['Eclesiastés','ec ecl'],['Cantares','cnt cant cantar cantardeloscantares'],['Isaías','is isa'],['Jeremías','jer jr'],['Lamentaciones','lm lam'],
+ ['Ezequiel','ez eze'],['Daniel','dn dan'],['Oseas','os'],['Joel','jl'],['Amós','am'],
+ ['Abdías','abd'],['Jonás','jon'],['Miqueas','mi miq'],['Nahúm','nah'],['Habacuc','hab'],
+ ['Sofonías','sof'],['Hageo','hag'],['Zacarías','zac'],['Malaquías','mal'],
+ ['Mateo','mt mat'],['Marcos','mr mc mar'],['Lucas','lc luc'],['Juan','jn'],['Hechos','hch hech'],
+ ['Romanos','ro rom'],['1 Corintios','1co 1cor'],['2 Corintios','2co 2cor'],['Gálatas','ga gal'],['Efesios','ef efe'],
+ ['Filipenses','fil flp'],['Colosenses','col'],['1 Tesalonicenses','1ts 1tes'],['2 Tesalonicenses','2ts 2tes'],['1 Timoteo','1ti 1tim'],
+ ['2 Timoteo','2ti 2tim'],['Tito','tit'],['Filemón','flm'],['Hebreos','he heb'],['Santiago','stg sant'],
+ ['1 Pedro','1p 1pe 1ped'],['2 Pedro','2p 2pe 2ped'],['1 Juan','1jn'],['2 Juan','2jn'],['3 Juan','3jn'],
+ ['Judas','jud'],['Apocalipsis','ap apoc']
+];
+const OT = 39;
+const NAV = [
+ ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
+ ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
+];
+const BOTTOM = [['inicio','Inicio'],['biblia','Biblia'],['buscar','Buscar'],['notas','Notas'],['mas','Más']];
+const ICP = {
+ inicio:'<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',
+ biblia:'<path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/>',
+ comparar:'<path d="M12 3v18M7 21h10M4 7h16M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/>',
+ strong:'<text x="12" y="17" text-anchor="middle" font-size="12.5" fill="currentColor" stroke="none" font-family="Georgia,serif">אΩ</text><rect x="2.5" y="4" width="19" height="16" rx="3"/>',
+ buscar:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+ diccionario:'<path d="M4 20h16M5 16h14v4H5zM6.5 12h11v4h-11zM8 8h8v4H8z"/>',
+ atlas:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3 3.2 15 0 18M12 3c-3.2 3-3.2 15 0 18"/>',
+ cronologia:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+ personajes:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-4 2.7-6 6-6s6 2 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.8 14.1c3 0 5.2 1.9 5.2 5.9"/>',
+ estudios:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3.5 2.2 8.5 2.2 12 0v-5M22 9v6"/>',
+ predicaciones:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+ asistente:'<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16h5"/><circle cx="12" cy="3.5" r="1"/>',
+ notas:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/>',
+ recursos:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+ mas:'<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
+ audio:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+ stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+ compartir:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
+ marcador:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+ ajustes:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+ abajo:'<path d="M6 9l6 6 6-6"/>',
+ izq:'<path d="M15 5l-7 7 7 7"/>',
+ der:'<path d="M9 5l7 7-7 7"/>',
+ play:'<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',
+ cerrar:'<path d="M6 6l12 12M18 6L6 18"/>'
+};
+const ic = (n, cls) => `<svg class="ic ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICP[n] || ''}</svg>`;
+const PENDING = [
+ ['Comentarios bíblicos','Comentarios de dominio público o con permiso, con autor, obra, edición y licencia registrados. Las notas propias ya funcionan.'],
+];
+const DISCLAIMER = 'Los estudios son herramientas de investigación. No sustituyen la lectura contextual de las Escrituras ni el discernimiento responsable de la iglesia.';
+
+const STUDIES = [
+ {id:'unicidad',title:'La unicidad de Dios',cat:'Unicidad de Dios',
+  obj:'Mostrar desde el texto bíblico que Dios es uno, y exponer cómo la fe apostólica unicitaria entiende esa enseñanza.',
+  refs:['Dt 6:4-5','Is 44:6','Is 45:21-22','Mr 12:29-30','1 Co 8:6','Ef 4:4-6','Stg 2:19'],
+  ctx:'Deuteronomio 6:4 es el Shemá, la confesión central de Israel, pronunciada por Moisés antes de la entrada en Canaán, ante pueblos que adoraban a muchos dioses. Isaías 40–48 contrasta al Dios de Israel con los ídolos de Babilonia durante el exilio. En Marcos 12, ante la pregunta de un escriba sobre el primer mandamiento, Jesús responde citando el Shemá.',
+  obs:'Los pasajes usan un lenguaje numérico y excluyente: «uno», «no hay más Dios que yo», «ningún otro fuera de mí». El Nuevo Testamento cita el Shemá sin modificarlo (Marcos 12:29) y lo aplica a la iglesia («un Señor… un Dios y Padre de todos», Efesios 4:5-6).',
+  doc:'Desde la postura pentecostal apostólica unicitaria, Dios es uno solo, sin división en personas. Los títulos Padre, Hijo y Espíritu Santo describen al único Dios en su obra y su relación con la humanidad: como Padre y Creador, como Hijo en la encarnación y como Espíritu Santo en su obra en el creyente y en la iglesia. Se subraya que Jesús, al ser preguntado por el mandamiento principal, no redefinió el Shemá, y que la iglesia apostólica siguió confesando un solo Dios.',
+  alt:'La doctrina trinitaria, sostenida por la mayoría de las iglesias católica, ortodoxa y protestantes, también afirma que hay un solo Dios, pero entiende que subsiste eternamente en tres personas distintas. La diferencia no está en el número de dioses, sino en cómo se entiende la distinción entre Padre, Hijo y Espíritu Santo.',
+  app:'La unicidad de Dios llama a una adoración sin lealtades divididas (Marcos 12:30) y da seguridad: el Dios que habló por los profetas es el mismo que se reveló en Jesucristo.',
+  q:['¿Por qué el Shemá era decisivo en un entorno politeísta?','¿Qué añade Isaías 45:21-22 al llamar a Dios «Salvador»?','¿Cómo une Jesús la confesión de un solo Dios con el amor total en Marcos 12:29-30?','¿Qué relación hay entre «un Señor» y «un Dios y Padre» en Efesios 4:5-6?']},
+ {id:'cristo',title:'Jesucristo, Dios manifestado en carne',cat:'Deidad y humanidad de Jesucristo',
+  obj:'Estudiar los textos que presentan a Jesucristo como Dios manifestado en carne, plenamente Dios y plenamente hombre.',
+  refs:['Is 9:6','Jn 1:1','Jn 1:14','Jn 10:30','Jn 14:8-9','Col 2:9','1 Ti 3:16','Tit 2:13'],
+  ctx:'Isaías 9 anuncia el nacimiento de un niño en medio de la amenaza asiria. El prólogo de Juan (1:1-18) presenta al Verbo antes de narrar el ministerio de Jesús; Juan 14 forma parte del discurso de despedida en la última cena. Colosenses responde a enseñanzas que ponían en duda la suficiencia de Cristo.',
+  obs:'Isaías da al niño los nombres «Dios fuerte» y «Padre eterno». Juan afirma que «el Verbo era Dios» y que «fue hecho carne». A Felipe, que pide ver al Padre, Jesús responde: «El que me ha visto, ha visto al Padre». Colosenses dice que en él «habita toda la plenitud de la divinidad corporalmente», y 1 Timoteo 3:16 que «Dios ha sido manifestado en carne».',
+  doc:'La postura apostólica unicitaria enseña que Jesucristo es el único Dios manifestado en carne. En él habita toda la plenitud de la Deidad. Como hombre verdadero nació, oró, sufrió y murió; como Dios perdonó pecados y recibió adoración. El título «Hijo» se refiere sobre todo a la encarnación, y ver a Jesús es ver al Padre (Juan 14:9), porque el Padre es la Deidad que habita en el Hijo.',
+  alt:'En la teología trinitaria, el Hijo es la segunda persona eterna de la Trinidad, distinta del Padre, que se encarnó. Ambas posturas afirman la plena deidad y la plena humanidad de Jesucristo; difieren en si el Hijo es una persona eternamente distinta del Padre.',
+  app:'Conocer a Jesucristo es conocer a Dios. La oración, la adoración y la obediencia se dirigen a él sin reservas, y su humanidad asegura que comprende nuestras debilidades.',
+  q:['¿Qué significan los nombres de Isaías 9:6 en su contexto?','¿Cómo se relacionan Juan 1:1 y Juan 1:14?','¿Qué pedía Felipe y qué le respondió Jesús (Juan 14:8-9)?','¿Por qué es importante la palabra «corporalmente» en Colosenses 2:9?']},
+ {id:'bautismo',title:'El bautismo en agua en el nombre de Jesucristo',cat:'Bautismo en agua',
+  obj:'Examinar la comisión de bautizar y cómo la cumplió la iglesia apostólica según el libro de los Hechos.',
+  refs:['Mt 28:19','Lc 24:47','Hch 2:38','Hch 8:16','Hch 10:48','Hch 19:5','Ro 6:3-4','Col 3:17'],
+  ctx:'Mateo 28:19 y Lucas 24:47 recogen la comisión de Jesús resucitado. El libro de los Hechos narra cómo se cumplió: con judíos en Pentecostés (cap. 2), con samaritanos (cap. 8), con gentiles en casa de Cornelio (cap. 10) y con discípulos de Juan en Éfeso (cap. 19).',
+  obs:'Mateo 28:19 dice «en el nombre», en singular. En cada relato de Hechos que menciona cómo se bautizó, el texto dice «en el nombre de Jesucristo», «de Jesús» o «del Señor Jesús». En Hechos 19:1-5, personas ya bautizadas por Juan fueron bautizadas de nuevo en el nombre del Señor Jesús. Romanos 6:3-4 relaciona el bautismo con la sepultura y resurrección de Cristo.',
+  doc:'La postura apostólica unicitaria entiende que el nombre singular del Padre, del Hijo y del Espíritu Santo es Jesús. Por eso los apóstoles, que oyeron la comisión, bautizaron invocando el nombre de Jesucristo. El bautismo por inmersión, junto con el arrepentimiento, es parte de la respuesta al evangelio para el perdón de los pecados (Hechos 2:38).',
+  alt:'La mayoría de las iglesias bautizan recitando las palabras de Mateo 28:19 y entienden las expresiones de Hechos como una descripción de la autoridad con que se bautizaba, no como una fórmula. Muchas tradiciones evangélicas ven el bautismo como testimonio público de una salvación ya recibida por la fe, y no como parte de ella.',
+  app:'El bautismo no es un rito vacío: identifica al creyente con la muerte, sepultura y resurrección de Cristo y lo llama a andar en vida nueva (Romanos 6:4).',
+  q:['¿Por qué es relevante que Mateo 28:19 diga «el nombre» en singular?','¿Qué tienen en común los relatos de Hechos 2, 8, 10 y 19?','¿Por qué se bautizó de nuevo a los discípulos de Éfeso (Hechos 19:1-5)?','¿Qué imagen usa Romanos 6:3-4 para el bautismo?']},
+ {id:'espiritu',title:'El bautismo del Espíritu Santo',cat:'Bautismo del Espíritu Santo',
+  obj:'Estudiar la promesa del Espíritu Santo y los relatos de Hechos donde se describe su recepción.',
+  refs:['Jl 2:28','Mt 3:11','Hch 1:5','Hch 1:8','Hch 2:1-4','Hch 2:38-39','Hch 8:14-17','Hch 10:44-46','Hch 19:6'],
+  ctx:'Joel profetiza un derramamiento del Espíritu «sobre toda carne». Juan el Bautista anuncia a uno que bautizará con Espíritu Santo. En Hechos 1 Jesús promete ese bautismo a los discípulos, y en Hechos 2 Pedro identifica lo ocurrido en Pentecostés con la profecía de Joel.',
+  obs:'En Hechos 2, 10 y 19 el texto dice expresamente que quienes recibieron el Espíritu hablaron en lenguas. En Hechos 8 el texto no describe lo que se vio u oyó, aunque indica que la recepción del Espíritu fue perceptible para Simón (8:18). Hechos 2:39 extiende la promesa «a todos los que están lejos».',
+  doc:'La postura apostólica unicitaria enseña que el bautismo del Espíritu Santo es la promesa para todo creyente y parte de la experiencia de salvación del Nuevo Testamento (nacer «del agua y del Espíritu», Juan 3:5). La evidencia inicial es hablar en otras lenguas, como en los relatos de Hechos. El Espíritu da poder para testificar (Hechos 1:8) y para una vida santa.',
+  alt:'Otros pentecostales coinciden en las lenguas como evidencia inicial, pero entienden el bautismo del Espíritu como una experiencia posterior a la salvación. Muchas iglesias evangélicas enseñan que todo creyente recibe el Espíritu al creer, sin señal necesaria. La postura cesacionista sostiene que el don de lenguas cesó con la era apostólica.',
+  app:'La promesa sigue vigente (Hechos 2:39). Se busca con fe, arrepentimiento y oración, y se vive en poder para testificar y en santidad.',
+  q:['¿Cómo conecta Pedro lo ocurrido en Pentecostés con Joel 2:28?','¿Qué elemento común aparece en Hechos 2:4, 10:46 y 19:6?','¿Qué indica Hechos 8:18 sobre la recepción del Espíritu en Samaria?','¿A quiénes alcanza la promesa según Hechos 2:39?']},
+ {id:'nombre',title:'El nombre de Jesucristo',cat:'Nombre de Jesucristo',
+  obj:'Estudiar qué significa el nombre de Jesús en la Escritura y por qué ocupa un lugar central en la fe y la práctica apostólica.',
+  refs:['Mt 1:21','Jn 5:43','Jn 17:6','Jn 14:13-14','Hch 4:12','Fil 2:9-11','Col 3:17'],
+  ctx:'En la Biblia, el nombre expresa identidad, carácter y autoridad. Mateo 1:21 explica el nombre que el ángel dio a José. En el Evangelio de Juan, Jesús habla del nombre del Padre y del suyo propio. Hechos 4 ocurre ante el concilio, después de la sanidad del cojo en el nombre de Jesús (Hechos 3:6, 16). Filipenses 2 cierra un himno sobre la humillación y exaltación de Cristo.',
+  obs:'El nombre se da con una razón: «porque él salvará á su pueblo de sus pecados» (Mateo 1:21). Jesús dice: «Yo he venido en nombre de mi Padre» (Juan 5:43) y «He manifestado tu nombre» (Juan 17:6). Pedro declara que «no hay otro nombre debajo del cielo… en que podamos ser salvos» (Hechos 4:12). Pablo manda hacer todo «en el nombre del Señor Jesús» (Colosenses 3:17).',
+  doc:'La postura apostólica unicitaria enseña que Jesús es el nombre en que Dios se ha revelado para la salvación: el Hijo vino en el nombre del Padre y manifestó ese nombre. Por eso la iglesia apostólica oraba, sanaba, echaba fuera demonios y bautizaba en el nombre de Jesús. Invocar su nombre no es una fórmula mágica, sino apelar a la autoridad y la presencia de Dios revelado en Cristo.',
+  alt:'Otras tradiciones entienden «el nombre» en estos pasajes sobre todo como autoridad y representación, y distinguen el nombre de Jesús del nombre del Padre y del Espíritu Santo. Todas las tradiciones cristianas reconocen que Hechos 4:12 afirma la exclusividad de la salvación en Cristo.',
+  app:'El nombre de Jesús da confianza en la oración (Juan 14:13-14) y responsabilidad en la conducta: lo que se hace «en su nombre» debe reflejar su carácter.',
+  q:['¿Qué relación hay entre el significado del nombre y la misión de Jesús en Mateo 1:21?','¿Qué quiere decir Jesús con venir «en nombre de mi Padre» (Juan 5:43)?','¿En qué contexto pronuncia Pedro Hechos 4:12?','¿Qué cosas hace la iglesia «en el nombre de Jesús» en el libro de los Hechos?']},
+ {id:'arrepentimiento',title:'Arrepentimiento y conversión',cat:'Arrepentimiento y conversión',
+  obj:'Comprender qué es el arrepentimiento bíblico y su lugar en la respuesta al evangelio.',
+  refs:['Mr 1:15','Lc 13:3','Lc 24:47','Hch 2:37-38','Hch 3:19','Hch 17:30','2 Co 7:10'],
+  ctx:'Jesús abre su ministerio en Galilea llamando al arrepentimiento (Marcos 1:15). En Lucas 13 responde a noticias de una tragedia advirtiendo que todos necesitan arrepentirse. En Hechos, Pedro predica a judíos en Jerusalén (caps. 2 y 3) y Pablo a gentiles en Atenas (cap. 17). En 2 Corintios 7, Pablo habla de la tristeza que produjo una carta anterior suya.',
+  obs:'El arrepentimiento aparece unido a creer («arrepentíos, y creed al evangelio», Marcos 1:15), a la conversión («arrepentíos y convertíos», Hechos 3:19) y al perdón de pecados (Lucas 24:47; Hechos 2:38). Es un mandato universal: Dios «denuncia á todos los hombres en todos los lugares que se arrepientan» (Hechos 17:30). Pablo distingue el dolor «según Dios», que obra arrepentimiento, del «dolor del siglo» (2 Corintios 7:10).',
+  doc:'Para la fe apostólica, el arrepentimiento es el primer paso de la respuesta al evangelio según Hechos 2:38: un cambio de mente y de dirección que incluye reconocer el pecado, confesarlo a Dios y apartarse de él. No es solo sentir tristeza, sino volverse a Dios. Va seguido del bautismo en el nombre de Jesucristo y de la recepción del Espíritu Santo.',
+  alt:'Todas las tradiciones cristianas consideran necesario el arrepentimiento. Difieren en su relación con la fe (si la precede, la acompaña o la sigue) y en si la salvación se completa al creer o incluye el bautismo y la recepción del Espíritu.',
+  app:'El arrepentimiento no es un momento aislado, sino el inicio de una vida vuelta hacia Dios. Examina qué áreas de tu vida necesitan ese cambio de dirección.',
+  q:['¿Por qué Jesús une arrepentirse y creer en Marcos 1:15?','¿Qué provocó la pregunta «¿qué haremos?» en Hechos 2:37?','¿Qué promesa acompaña al arrepentimiento en Hechos 3:19?','¿Cómo distingues el dolor «según Dios» del «dolor del siglo» (2 Corintios 7:10)?']},
+ {id:'dones',title:'Los dones espirituales',cat:'Dones espirituales',
+  obj:'Conocer los dones del Espíritu descritos en el Nuevo Testamento, su propósito y su vigencia.',
+  refs:['1 Co 12:4-11','1 Co 12:31','1 Co 14:1','Ro 12:6-8','Ef 4:11-12','1 P 4:10','1 Co 13:8-10'],
+  ctx:'Pablo escribe a una iglesia de Corinto que tenía dones abundantes pero desorden en su uso (1 Corintios 12–14). Romanos 12 y 1 Pedro 4 tratan los dones en el contexto de la vida comunitaria. Efesios 4 habla de los ministerios dados a la iglesia para su edificación.',
+  obs:'1 Corintios 12:8-10 enumera nueve manifestaciones: palabra de sabiduría, palabra de ciencia, fe, dones de sanidades, operaciones de milagros, profecía, discreción de espíritus, géneros de lenguas e interpretación de lenguas. Se dan «para provecho» (12:7) y el Espíritu los reparte «como quiere» (12:11). Pablo manda procurarlos (12:31; 14:1), y en 1 Corintios 13 los coloca bajo la primacía de la caridad (el amor).',
+  doc:'La postura pentecostal apostólica unicitaria enseña que los dones del Espíritu siguen vigentes en la iglesia y deben procurarse con amor y orden. Se entiende que «lo que es perfecto» (1 Corintios 13:10) se refiere al estado futuro de la venida del Señor, no al cierre del canon bíblico, por lo que los dones continúan hasta entonces. Su fin es edificar la iglesia, no exaltar a quien los ejerce.',
+  alt:'La postura cesacionista sostiene que los dones de revelación y señal (profecía, lenguas, sanidades) cesaron con los apóstoles o con la conclusión del Nuevo Testamento, e identifica «lo perfecto» con la Escritura completa o con la madurez de la iglesia. Otras iglesias aceptan los dones pero no los practican públicamente.',
+  app:'Cada creyente ha recibido gracia para servir (1 Pedro 4:10). Busca los dones con el propósito de edificar a otros, y somételos siempre al amor y al orden de 1 Corintios 13–14.',
+  q:['¿Qué propósito de los dones se repite en 1 Corintios 12:7 y Efesios 4:12?','¿Por qué Pablo coloca 1 Corintios 13 entre los capítulos 12 y 14?','¿Qué opciones de interpretación hay para «lo que es perfecto» en 1 Corintios 13:10?','¿Qué diferencia hay entre las listas de 1 Corintios 12 y Romanos 12?']},
+ {id:'fruto',title:'El fruto del Espíritu',cat:'Fruto del Espíritu',
+  obj:'Estudiar el carácter que el Espíritu Santo produce en el creyente y su relación con andar en el Espíritu.',
+  refs:['Ga 5:16-17','Ga 5:22-25','Jn 15:4-5','Mt 7:16-20','Ef 5:9'],
+  ctx:'En Gálatas 5 Pablo contrasta la libertad cristiana con dos extremos: el legalismo y el libertinaje, y opone las «obras de la carne» (5:19-21) al «fruto del Espíritu». En Juan 15, durante la última cena, Jesús usa la imagen de la vid. En Mateo 7, al final del Sermón del Monte, advierte contra los falsos profetas.',
+  obs:'Pablo habla del «fruto» en singular, con nueve rasgos: caridad, gozo, paz, tolerancia, benignidad, bondad, fe, mansedumbre y templanza (Gálatas 5:22-23). Lo une a «andar en el Espíritu» (5:16, 25). Jesús enseña que el fruto depende de permanecer en él: «sin mí nada podéis hacer» (Juan 15:5), y que por los frutos se conoce el árbol (Mateo 7:20).',
+  doc:'Desde la fe apostólica, el bautismo del Espíritu Santo no es solo poder para servir, sino el inicio de una vida transformada. El fruto del Espíritu es la evidencia continua de esa vida: los dones muestran el poder de Dios, y el fruto muestra su carácter. Ambos deben ir juntos; un don sin fruto no agrada a Dios (1 Corintios 13:1-3).',
+  alt:'Las distintas tradiciones coinciden ampliamente en este tema. Algunas enfatizan el fruto como resultado gradual de la santificación; otras como manifestación inmediata de la nueva naturaleza, que crece con la madurez.',
+  app:'El fruto no se fabrica con esfuerzo propio, se cultiva permaneciendo en Cristo. Elige uno de los nueve rasgos en el que necesites crecer y ora por él esta semana.',
+  q:['¿Por qué Pablo dice «fruto» y no «frutos»?','¿Qué relación hay entre andar en el Espíritu y no satisfacer la carne (Gálatas 5:16-17)?','¿Qué condición pone Jesús para llevar fruto en Juan 15:4-5?','¿Cómo se relacionan los dones (1 Corintios 12) y el fruto (Gálatas 5)?']},
+ {id:'santidad',title:'Santidad y consagración',cat:'Santidad y consagración',
+  obj:'Estudiar el llamado bíblico a la santidad, su fundamento en el carácter de Dios y su expresión en la vida del creyente.',
+  refs:['Lv 11:44','1 P 1:15-16','He 12:14','Ro 12:1-2','2 Co 7:1','1 Ts 4:3-7'],
+  ctx:'Levítico presenta las leyes de pureza que separaban a Israel de las naciones. Pedro cita ese mandato y lo aplica a creyentes dispersos entre pueblos paganos. Romanos 12 comienza la sección práctica de la carta, después de once capítulos de doctrina. 1 Tesalonicenses 4 se dirige a una iglesia joven en una ciudad griega con costumbres sexuales distintas de las cristianas.',
+  obs:'El fundamento es el carácter de Dios: «seréis santos, porque yo soy santo» (Levítico 11:44; 1 Pedro 1:16). Hebreos dice que sin santidad «nadie verá al Señor» (12:14). Pablo pide presentar el cuerpo «en sacrificio vivo, santo» y no conformarse «á este siglo» (Romanos 12:1-2). La santificación incluye la pureza sexual y el trato justo al hermano (1 Tesalonicenses 4:3-7) y abarca «carne y espíritu» (2 Corintios 7:1).',
+  doc:'La fe pentecostal apostólica unicitaria enseña que la santidad es tanto una obra de Dios en el creyente como un estilo de vida visible: separación del pecado y del espíritu del mundo, y consagración a Dios en el cuerpo, la mente, la conducta, la apariencia y las diversiones. Las normas prácticas de cada iglesia buscan aplicar principios como la modestia (1 Timoteo 2:9-10) y la diferencia entre lo santo y lo profano, y deben enseñarse a partir de esos principios bíblicos.',
+  alt:'Muchas iglesias evangélicas enfatizan la santidad interior y la ética, pero dejan las normas de apariencia y costumbres a la conciencia individual. Las tradiciones wesleyanas hablan de una santificación completa como experiencia; las reformadas, de un proceso progresivo que dura toda la vida.',
+  app:'La santidad nace de la gratitud por la misericordia de Dios (Romanos 12:1), no del miedo. Pregúntate qué influencias de «este siglo» moldean tu manera de pensar y qué cambio concreto te pide Dios.',
+  q:['¿Qué fundamento da Dios para el llamado a la santidad en Levítico 11:44 y 1 Pedro 1:16?','¿Qué significa presentar el cuerpo como «sacrificio vivo» (Romanos 12:1)?','¿Qué áreas concretas menciona 1 Tesalonicenses 4:3-7?','¿Cómo se distingue un principio bíblico de su aplicación en una norma de la iglesia?']},
+ {id:'gracia',title:'Salvación y gracia',cat:'Salvación y gracia',
+  obj:'Entender la salvación como obra de la gracia de Dios y la respuesta de fe obediente que presenta el Nuevo Testamento.',
+  refs:['Ro 3:23-24','Ro 6:23','Ef 2:8-10','Tit 2:11-12','Tit 3:5','Jn 3:5','Mr 16:16','Stg 2:17'],
+  ctx:'Romanos 3 concluye que judíos y gentiles están bajo pecado y presenta la justificación en Cristo. Efesios 2 describe el paso de la muerte espiritual a la vida. Tito 2 y 3 unen la gracia con una vida transformada. En Juan 3 Jesús habla con Nicodemo sobre el nuevo nacimiento. Santiago 2 corrige una fe que no se traduce en obras.',
+  obs:'Todos pecaron (Romanos 3:23) y son justificados «gratuitamente por su gracia» (3:24). La salvación es «por gracia… por la fe… no por obras» (Efesios 2:8-9), pero tiene como fin las buenas obras (2:10). La gracia enseña a renunciar a la impiedad (Tito 2:11-12). Tito 3:5 menciona «el lavacro de la regeneración» y «la renovación del Espíritu Santo», y Juan 3:5 nacer «de agua y del Espíritu». Santiago dice que la fe sin obras «es muerta» (2:17).',
+  doc:'La postura apostólica unicitaria enseña que la salvación es por gracia mediante la fe, y que la fe bíblica es obediente: responde al evangelio con arrepentimiento, bautismo en agua en el nombre de Jesucristo y recepción del Espíritu Santo (Hechos 2:38), que juntos forman el nuevo nacimiento de agua y Espíritu (Juan 3:5). Estos pasos no son obras de mérito humano, sino la respuesta que Dios mismo estableció; el poder salvador es solo de Dios.',
+  alt:'En la tradición evangélica más amplia, la salvación ocurre en el momento de creer, y el bautismo y la plenitud del Espíritu son pasos posteriores de obediencia. La tradición católica y la ortodoxa entienden el bautismo como sacramento de regeneración, normalmente administrado con la fórmula trinitaria. Todas afirman que la salvación es por gracia.',
+  app:'La gracia no es licencia para pecar, sino poder para vivir de otra manera (Tito 2:12). Agradece lo que Dios hizo y responde con una obediencia que nace de la fe.',
+  q:['¿Qué significa ser justificado «gratuitamente» (Romanos 3:24)?','¿Cómo se relacionan Efesios 2:8-9 y 2:10?','¿Qué elementos del nuevo nacimiento aparecen en Juan 3:5 y Tito 3:5?','¿Cómo se armonizan Efesios 2:8-9 y Santiago 2:17?']},
+ {id:'iglesia',title:'La iglesia y los ministerios',cat:'Iglesia y ministerios',
+  obj:'Estudiar la naturaleza de la iglesia, su vida comunitaria y los ministerios que Dios le ha dado.',
+  refs:['Mt 16:18','Hch 2:41-47','1 Co 12:12-13','Ef 2:20','Ef 4:11-12','Hch 20:28','1 Ti 3:1-7','He 10:25'],
+  ctx:'En Mateo 16 Jesús responde a la confesión de Pedro. Hechos 2 describe la primera comunidad después de Pentecostés. Pablo usa la imagen del cuerpo para una iglesia dividida (1 Corintios 12). En Hechos 20 se despide de los ancianos de Éfeso, y en 1 Timoteo 3 da instrucciones para elegir líderes.',
+  obs:'Jesús dice «edificaré mi iglesia» (Mateo 16:18): la iglesia es suya. La primera iglesia perseveraba «en la doctrina de los apóstoles, y en la comunión, y en el partimiento del pan, y en las oraciones» (Hechos 2:42). Por un Espíritu todos son bautizados «en un cuerpo» (1 Corintios 12:13). Cristo dio apóstoles, profetas, evangelistas, pastores y doctores «para perfección de los santos» (Efesios 4:11-12). El obispo debe ser irreprensible y «apto para enseñar» (1 Timoteo 3:2).',
+  doc:'La fe apostólica entiende la iglesia como el cuerpo de los que han nacido de agua y del Espíritu, edificada sobre el fundamento de los apóstoles y profetas, con Jesucristo como piedra angular (Efesios 2:20). La doctrina apostólica es la norma de su enseñanza. Los ministerios de Efesios 4 siguen vigentes para equipar a los santos, y cada miembro tiene una función en el cuerpo.',
+  alt:'Las tradiciones difieren en el gobierno de la iglesia (episcopal, presbiteriano, congregacional), en si los ministerios de apóstol y profeta continúan hoy y en los requisitos para ser parte de la iglesia (fe, bautismo, confirmación).',
+  app:'La vida cristiana no se vive aislada (Hebreos 10:25). Pregúntate cuál es tu función en el cuerpo y cómo puedes servir en tu congregación.',
+  q:['¿Qué cuatro prácticas de Hechos 2:42 siguen siendo esenciales hoy?','¿Qué enseña la imagen del cuerpo sobre la unidad y la diversidad?','¿Para qué da Cristo los ministerios según Efesios 4:12?','¿Qué cualidades de 1 Timoteo 3:1-7 son de carácter y cuáles de capacidad?']},
+ {id:'oracion',title:'Oración y ayuno',cat:'Oración y ayuno',
+  obj:'Estudiar la enseñanza bíblica sobre la oración y el ayuno como disciplinas de la vida espiritual.',
+  refs:['Mt 6:6','Mt 6:16-18','Lc 18:1','Fil 4:6-7','1 Ts 5:17','Is 58:6','Hch 13:2-3','Mr 9:29'],
+  ctx:'Mateo 6 forma parte del Sermón del Monte, donde Jesús enseña sobre la limosna, la oración y el ayuno practicados ante Dios y no para ser vistos. Isaías 58 denuncia un ayuno religioso sin justicia. Hechos 13 narra cómo la iglesia de Antioquía apartó a Bernabé y a Saulo.',
+  obs:'Jesús dice «cuando oras» y «cuando ayunáis» (Mateo 6:6, 16): da por hecho que sus discípulos lo harán. La oración debe ser constante: «orar siempre, y no desmayar» (Lucas 18:1), «Orad sin cesar» (1 Tesalonicenses 5:17). En Antioquía la dirección del Espíritu llegó mientras ministraban y ayunaban (Hechos 13:2). Nota textual: en Marcos 9:29 la RV1909 dice «oración y ayuno», pero varios manuscritos antiguos no incluyen «y ayuno».',
+  doc:'La fe pentecostal apostólica practica la oración diaria, personal y congregacional, y el ayuno como disciplina de consagración, humillación y búsqueda de Dios. El ayuno no compra favores de Dios, sino que dispone al creyente para buscarle, discernir su voluntad y enfrentar la batalla espiritual. Debe ir acompañado de justicia y misericordia (Isaías 58:6).',
+  alt:'La mayoría de las tradiciones cristianas practican la oración y reconocen el ayuno; difieren en la frecuencia, la forma (ayunos litúrgicos en fechas fijas o ayunos personales) y la importancia que le dan.',
+  app:'Fija un tiempo diario de oración en lo secreto (Mateo 6:6) y considera un ayuno con un propósito definido, unido a un acto concreto de misericordia (Isaías 58).',
+  q:['¿Qué corrige Jesús en la manera de orar y ayunar en Mateo 6?','¿Qué tipo de ayuno agrada a Dios según Isaías 58:6?','¿Qué ocurrió mientras la iglesia de Antioquía ayunaba (Hechos 13:2-3)?','¿Cómo cumplir «orad sin cesar» en una vida ocupada?']},
+ {id:'evangelizacion',title:'La evangelización',cat:'Evangelización',
+  obj:'Estudiar el mandato de anunciar el evangelio, su contenido y el poder que Dios da para cumplirlo.',
+  refs:['Mt 28:19-20','Mr 16:15','Lc 24:46-48','Hch 1:8','Ro 1:16','Ro 10:13-15','Hch 8:4-5','2 Ti 4:2'],
+  ctx:'Los cuatro textos de la comisión (Mateo 28, Marcos 16, Lucas 24 y Hechos 1) son palabras de Jesús resucitado antes de su ascensión. Hechos 8 narra cómo la persecución en Jerusalén esparció a los creyentes. Romanos 10 trata la responsabilidad de anunciar a Cristo, y 2 Timoteo 4 es parte de la última carta de Pablo.',
+  obs:'El alcance es universal: «todos los Gentiles», «todo el mundo», «toda criatura», «todas las naciones», «lo último de la tierra». El contenido incluye la muerte y resurrección de Cristo, y el arrepentimiento y la remisión de pecados «en su nombre» (Lucas 24:46-47). El poder viene del Espíritu Santo (Hechos 1:8). Pablo pregunta: «¿cómo oirán sin haber quien les predique?» (Romanos 10:14). Los creyentes esparcidos, no solo los apóstoles, anunciaban la palabra (Hechos 8:4).',
+  doc:'La fe apostólica entiende la evangelización como responsabilidad de cada creyente lleno del Espíritu. El mensaje es el evangelio completo de Hechos 2:38: arrepentimiento, bautismo en el nombre de Jesucristo y don del Espíritu Santo, confirmado con señales cuando Dios quiere (Marcos 16:17-20). Discipular («enseñándoles que guarden todas las cosas», Mateo 28:20) es parte del mandato.',
+  alt:'Todas las tradiciones cristianas aceptan la gran comisión. Difieren en el contenido que enfatizan (fe personal, sacramentos, transformación social) y en los métodos.',
+  app:'Ora por tres personas concretas con quienes compartir tu fe, y prepárate para explicar con tus palabras y con la Escritura lo que Dios hizo en tu vida.',
+  q:['¿Qué elementos comunes tienen los cinco textos de la comisión?','¿Qué contenido del mensaje aparece en Lucas 24:46-48?','¿De dónde viene el poder para testificar según Hechos 1:8?','¿Quiénes evangelizaban en Hechos 8:4 y qué aprendemos de ello?']},
+ {id:'escatologia',title:'La segunda venida y la esperanza eterna',cat:'Escatología',
+  obj:'Estudiar la promesa de la segunda venida de Jesucristo, la resurrección, el juicio y la esperanza eterna del creyente.',
+  refs:['Jn 14:2-3','Hch 1:11','1 Ts 4:16-17','1 Co 15:51-52','Tit 2:13','Mt 24:36','2 P 3:9-10','Ap 20:12','Ap 21:1-4'],
+  ctx:'En Juan 14 Jesús consuela a sus discípulos antes de su muerte. Hechos 1:11 son palabras de los ángeles en la ascensión. Pablo escribe a los tesalonicenses, preocupados por los creyentes que habían muerto, y a los corintios, algunos de los cuales negaban la resurrección. Apocalipsis 20–22 presenta en lenguaje visionario el juicio final y la nueva creación.',
+  obs:'Jesús promete: «vendré otra vez, y os tomaré á mí mismo» (Juan 14:3). Vendrá «así… como le habéis visto ir al cielo» (Hechos 1:11). Los muertos en Cristo resucitarán primero y los vivos serán «arrebatados» (1 Tesalonicenses 4:16-17) y «transformados» (1 Corintios 15:52). La fecha nadie la sabe (Mateo 24:36). Dios espera porque no quiere «que ninguno perezca» (2 Pedro 3:9). Los muertos son juzgados «según sus obras» (Apocalipsis 20:12), y Dios enjugará toda lágrima (21:4).',
+  doc:'La fe pentecostal apostólica unicitaria espera el regreso visible y personal de Jesucristo para levantar a los muertos en Cristo y transformar a los creyentes vivos (el arrebatamiento de la iglesia), seguido del juicio y del estado eterno: vida eterna con Dios para los salvos y condenación para los que rechazan el evangelio. Muchas iglesias de esta tradición enseñan un arrebatamiento antes de la gran tribulación y un reino milenial, aunque los detalles del orden de los acontecimientos se enseñan con distintos énfasis.',
+  alt:'Hay varias lecturas del orden de los eventos: premilenarismo (pretribulacional, mesotribulacional o postribulacional), amilenarismo (el milenio como símbolo de la era presente) y postmilenarismo. Todas las tradiciones cristianas históricas confiesan el regreso de Cristo, la resurrección y el juicio.',
+  app:'La esperanza de su venida consuela (1 Tesalonicenses 4:18) y llama a vivir en santidad y a evangelizar mientras Dios espera con paciencia (2 Pedro 3:9).',
+  q:['¿Qué consuelo da Jesús en Juan 14:2-3?','¿Qué orden de acontecimientos describe 1 Tesalonicenses 4:16-17?','¿Por qué no debemos fijar fechas (Mateo 24:36)?','¿Cómo debe influir la esperanza de Apocalipsis 21:1-4 en la vida diaria?']},
+ {id:'hermeneutica',title:'Hermenéutica y exégesis: cómo estudiar la Biblia',cat:'Hermenéutica y exégesis',
+  obj:'Aprender principios para interpretar la Escritura con fidelidad: leer en contexto, comparar Escritura con Escritura y distinguir el texto de su interpretación.',
+  refs:['2 Ti 2:15','2 Ti 3:16-17','2 P 1:20-21','Neh 8:8','Lc 24:27','Hch 17:11','Is 28:10'],
+  ctx:'Pablo escribe a Timoteo, un joven pastor en Éfeso que enfrentaba falsas enseñanzas. Pedro escribe sobre el origen divino de la profecía. Nehemías 8 narra la lectura pública de la ley tras el regreso del exilio. En Lucas 24, Jesús resucitado explica las Escrituras a dos discípulos camino de Emaús. Los de Berea son elogiados por examinar lo que oían.',
+  obs:'La Escritura es «inspirada divinamente» (2 Timoteo 3:16) y la profecía no vino «por voluntad humana» (2 Pedro 1:21). El obrero debe trazar bien «la palabra de verdad» (2 Timoteo 2:15). En Nehemías «leían… claramente, y ponían el sentido» (8:8). Jesús explicaba «en todas las Escrituras lo que de él decían» (Lucas 24:27). Los bereanos escudriñaban «cada día las Escrituras, si estas cosas eran así» (Hechos 17:11).',
+  doc:'Principios que esta aplicación aplica en todos sus estudios: (1) leer cada pasaje en su contexto inmediato, del libro y de la historia; (2) dejar que la Escritura interprete a la Escritura, sin construir doctrinas sobre versículos aislados; (3) distinguir el texto bíblico, la observación, la interpretación doctrinal, la opinión de un autor y la aplicación; (4) buscar el sentido que el autor quiso dar a sus primeros lectores antes de aplicarlo hoy; (5) depender del Espíritu Santo, que inspiró las Escrituras, para entenderlas, sin presentar una interpretación humana como texto inspirado. Nota: Isaías 28:10 se cita a menudo como método de estudio, pero en su contexto describe una reprensión a líderes de Israel; conviene usarlo con cuidado.',
+  alt:'Existen varios métodos: histórico-gramatical, teológico, canónico y redaccional, entre otros. La mayoría de los intérpretes evangélicos coinciden en los principios de contexto, género literario y analogía de la Escritura, aunque llegan a conclusiones diferentes en algunos temas.',
+  app:'Antes de enseñar o aplicar un versículo, léelo con al menos un capítulo alrededor y pregúntate: ¿quién habla, a quién, por qué y qué quiso decir entonces?',
+  q:['¿Qué significa «trazar bien» la palabra de verdad (2 Timoteo 2:15)?','¿Qué hacían los levitas en Nehemías 8:8 además de leer?','¿Por qué es peligroso construir una doctrina sobre un versículo aislado?','¿Qué dice el contexto de Isaías 28:9-13 sobre el uso habitual del versículo 10?']}
+];
+const STUDY_CATS = ['Unicidad de Dios','Deidad y humanidad de Jesucristo','Nombre de Jesucristo','Arrepentimiento y conversión','Bautismo en agua','Bautismo del Espíritu Santo','Dones espirituales','Fruto del Espíritu','Santidad y consagración','Salvación y gracia','Iglesia y ministerios','Oración y ayuno','Evangelización','Escatología','Hermenéutica y exégesis'];
+const SERMON_TPL = {
+ expositiva:{label:'Expositiva',points:'1. (Primer movimiento del pasaje, v. …)\n   a. \n   b. \n2. (Segundo movimiento, v. …)\n3. (Tercer movimiento, v. …)'},
+ tematica:{label:'Temática',points:'1. (Primera verdad sobre el tema) — texto: \n2. (Segunda verdad) — texto: \n3. (Tercera verdad) — texto: '},
+ textual:{label:'Textual',points:'1. (Primera frase del texto)\n2. (Segunda frase del texto)\n3. (Tercera frase del texto)'}
+};
+const SFIELDS = [['base','Texto base'],['obj','Objetivo'],['intro','Introducción'],['points','Puntos y subpuntos'],['illus','Ilustraciones (solo hechos verificables o marcadas como ficticias)'],['refs','Referencias'],['concl','Conclusión'],['call','Llamado']];
+
+/* ========== Utilidades ========== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const now = () => Date.now();
+const fmtDate = t => new Date(t).toLocaleDateString('es', {day:'numeric', month:'short', year:'numeric'});
+const vid = (b, c, v) => b + '-' + c + '-' + v;
+const pv = id => id.split('-').map(Number);
+const refName = (b, c, v, v2) => BOOKS[b-1][0] + ' ' + c + (v ? ':' + v + (v2 && v2 !== v ? '-' + v2 : '') : '');
+let toastT;
+function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+
+/* Parser de referencias */
+const KEYS = [];
+BOOKS.forEach(([n, ab], i) => { KEYS.push([norm(n).replace(/\s/g, ''), i + 1, true]); ab.split(' ').forEach(a => KEYS.push([a, i + 1, true])); });
+function findBook(s){
+  s = norm(s).trim().replace(/^iii\s+/, '3').replace(/^ii\s+/, '2').replace(/^i\s+/, '1').replace(/^(primera|primer|1ra|1a)\s*/, '1').replace(/^(segunda|segundo|2da|2a)\s*/, '2').replace(/^(tercera|tercer|3ra|3a)\s*/, '3').replace(/[\s.]/g, '');
+  if(!s) return 0;
+  for(const [k, b] of KEYS) if(k === s) return b;
+  if(s.length >= 2) for(const [k, b] of KEYS) if(k.startsWith(s)) return b;
+  return 0;
+}
+function parseRef(q){
+  const m = norm(q).trim().match(/^((?:[123]|primera|segunda|tercera|i{1,3})?\s*[a-zñ][a-zñ.\s]*?)\s*(\d+)(?:\s*[:.,]\s*(\d+)(?:\s*-\s*(\d+))?)?$/);
+  if(!m) return null;
+  const b = findBook(m[1]); if(!b) return null;
+  const c = +m[2], v = m[3] ? +m[3] : 0, v2 = m[4] ? +m[4] : v;
+  const bk = BIBLE()[b-1]; if(!bk || !bk[c-1]) return null;
+  if(v && !bk[c-1][v-1]) return null;
+  return {b, c, v, v2: Math.min(v2 || v, bk[c-1].length)};
+}
+
+/* ========== Versiones (corpus) ========== */
+const VERS = {
+ rv1909: {id:'rv1909', name:'Reina-Valera 1909', abbr:'RV1909', holder:'Dominio público', lic:'Dominio público', src:'https://github.com/scrollmapper/bible_databases', perm:'Gratuita', date:'Incluida en la app', builtin:true, file:'data/rv1909.json', data:null},
+ rv1865: {id:'rv1865', name:'Reina-Valera 1865', abbr:'RV1865', holder:'Dominio público (edición de 1865 con arreglos ortográficos)', lic:'Dominio público', src:'https://github.com/scrollmapper/bible_databases', perm:'Gratuita', date:'Incluida en la app', builtin:true, file:'data/rv1865.json', data:null},
+ pddpt: {id:'pddpt', name:'Palabra de Dios para ti', abbr:'PDPT', holder:'Palabra de Dios para ti (God\'s Word for You), vía eBible.org', lic:'CC BY-SA 4.0', src:'https://github.com/seven1m/open-bibles', perm:'Licencia libre', date:'Incluida en la app', builtin:true, file:'data/pddpt.json', data:null},
+ bes: {id:'bes', name:'La Biblia en Español Sencillo', abbr:'BES', holder:'La Biblia en Español Sencillo, vía eBible.org', lic:'CC BY 4.0', src:'https://github.com/seven1m/open-bibles', perm:'Licencia libre', date:'Incluida en la app', builtin:true, file:'data/bes.json', data:null}
+};
+const LOADING = {};
+function ensureVer(id){
+  const x = VERS[id]; if(!x) return Promise.resolve(null);
+  if(x.data) return Promise.resolve(x);
+  if(!x.file) return Promise.resolve(null);
+  if(!LOADING[id]){ toast('Cargando ' + x.abbr + '…'); LOADING[id] = fetch(x.file).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).then(d => { x.data = d; return x; }).catch(e => { delete LOADING[id]; toast('No se pudo cargar ' + x.abbr); return null; }); }
+  return LOADING[id];
+}
+let IDB = null;
+function idb(){
+  if(IDB) return IDB;
+  IDB = new Promise((res, rej) => {
+    try{
+      const r = indexedDB.open('biblioteca-biblica', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('versions', {keyPath:'id'});
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }catch(e){ rej(e); }
+  });
+  return IDB;
+}
+async function idbAll(){ const d = await idb(); return new Promise((res, rej) => { const q = d.transaction('versions').objectStore('versions').getAll(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function idbPut(o){ const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('versions', 'readwrite'); t.objectStore('versions').put(o); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function idbDel(id){ const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('versions', 'readwrite'); t.objectStore('versions').delete(id); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+const curVer = () => VERS[S.prof.ver] && VERS[S.prof.ver].data ? VERS[S.prof.ver] : VERS.rv1909;
+const BIBLE = () => curVer().data;
+const FLAT = {};
+function flat(ver){
+  if(FLAT[ver.id]) return FLAT[ver.id];
+  const out = [];
+  ver.data.forEach((bk, b) => bk.forEach((ch, c) => ch.forEach((t, v) => { if(t) out.push([b+1, c+1, v+1, t, norm(t)]); })));
+  return FLAT[ver.id] = out;
+}
+
+/* ========== Estado personal ========== */
+const KINDS = ['notes', 'bookmarks', 'highlights', 'sermons'];
+const LKEY = 'bb.v1';
+let S = {notes:{}, bookmarks:{}, highlights:{}, sermons:{}, prof:{last:{b:43, c:3}, read:{}, fs:19, ver:'rv1909', cmp:''}};
+try{ const raw = localStorage.getItem(LKEY); if(raw){ const o = JSON.parse(raw); KINDS.forEach(k => S[k] = o[k] || {}); S.prof = Object.assign(S.prof, o.prof || {}); } }catch(e){}
+let saveT;
+function saveLocal(){ clearTimeout(saveT); saveT = setTimeout(() => { try{ localStorage.setItem(LKEY, JSON.stringify(S)); }catch(e){} }, 300); }
+let R = null; // {db, uid, base}
+const queues = {};
+function remoteWrite(path, fn){
+  const p = (queues[path] || Promise.resolve()).then(fn).catch(e => { if(e && e.code === 'quota_exceeded') toast('Límite de almacenamiento alcanzado'); else if(e && e.code !== 'invalid_argument') console.warn(e); });
+  queues[path] = p; return p;
+}
+function put(kind, id, obj){
+  S[kind][id] = obj; saveLocal();
+  if(R){ const ref = R.base.collection(kind).doc(id); remoteWrite(ref.path, () => ref.set(obj)); }
+}
+function del(kind, id){
+  delete S[kind][id]; saveLocal();
+  if(R){ const ref = R.base.collection(kind).doc(id); remoteWrite(ref.path, () => ref.delete()); }
+}
+let profT;
+function setProf(patch, quick){
+  Object.assign(S.prof, patch); saveLocal();
+  if(R){ clearTimeout(profT); profT = setTimeout(() => remoteWrite(R.base.path, () => R.base.set(JSON.parse(JSON.stringify(S.prof)))), quick ? 50 : 1500); }
+}
+function busy(){ const a = document.activeElement; return a && $('#view').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.id !== 'gq'; }
+let pendingRender = false;
+function softRender(){ if(busy()){ pendingRender = true; return; } render(); }
+document.addEventListener('focusout', () => setTimeout(() => { if(pendingRender && !busy()){ pendingRender = false; render(); } }, 200));
+
+async function connect(){
+  if(!window.claude || !window.claude.use) return;
+  try{
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if(!db || !user) return;
+    const id = await user.id(); if(!id) return;
+    const base = db.doc('data/users/' + id + '/profile');
+    R = {db, uid:id, base};
+    $('#sync').textContent = 'Sincronizando…';
+    let migrated = false; try{ migrated = localStorage.getItem('bb.migrated.' + id) === '1'; }catch(e){}
+    const confirmed = {};
+    const timer = setTimeout(() => { $('#sync').textContent = 'Sin conexión: se guarda en este navegador'; }, 10000);
+    const doneOne = () => {
+      if(KINDS.every(k => confirmed[k]) && confirmed.prof){
+        clearTimeout(timer);
+        $('#sync').textContent = 'Sincronizado con tu cuenta';
+        if(!migrated){ try{ localStorage.setItem('bb.migrated.' + id, '1'); }catch(e){} migrated = true; }
+      }
+    };
+    KINDS.forEach(k => {
+      base.collection(k).onSnapshot(snap => {
+        const remote = {}; snap.docs.forEach(d => { remote[d.id] = JSON.parse(JSON.stringify(d.data())); });
+        if(!snap.metadata.fromCache && !confirmed[k]){
+          confirmed[k] = true;
+          if(!migrated) Object.keys(S[k]).forEach(lid => { if(!remote[lid]){ remote[lid] = S[k][lid]; const ref = base.collection(k).doc(lid); remoteWrite(ref.path, () => ref.set(S[k][lid])); } });
+          doneOne();
+        }
+        if(!snap.metadata.fromCache || snap.size) { S[k] = remote; saveLocal(); softRender(); }
+      }, e => { console.warn(e); $('#sync').textContent = 'Se guarda en este navegador'; });
+    });
+    base.onSnapshot(snap => {
+      if(snap.exists){
+        const d = snap.data();
+        S.prof = Object.assign({}, S.prof, JSON.parse(JSON.stringify(d)), {read: Object.assign({}, S.prof.read, d.read || {})});
+        saveLocal(); softRender();
+      } else if(!snap.metadata.fromCache && !migrated){
+        remoteWrite(base.path, () => base.set(JSON.parse(JSON.stringify(S.prof))));
+      }
+      if(!snap.metadata.fromCache && !confirmed.prof){ confirmed.prof = true; doneOne(); }
+    }, e => console.warn(e));
+  }catch(e){ console.warn(e); }
+}
+
+/* ========== Descargas / copiar ========== */
+async function offerFile(filename, data){
+  try{
+    const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+    if(dl){ await dl.save({filename, data}); toast('Archivo listo: ' + filename); return; }
+  }catch(e){ if(e && e.code === 'cancelled'){ return; } }
+  sheet(`<h3>${esc(filename)}</h3><p class="mute small">Copia este contenido y guárdalo en un archivo.</p><textarea id="cpy" rows="12" readonly>${esc(data)}</textarea><div class="row" style="margin-top:10px"><button class="pri" id="cpyB">Copiar</button><button id="shX">Cerrar</button></div>`);
+  $('#cpyB').onclick = async () => { try{ await navigator.clipboard.writeText(data); toast('Copiado'); }catch(e){ $('#cpy').select(); toast('Selecciona y copia el texto'); } };
+}
+async function copyText(t){ try{ await navigator.clipboard.writeText(t); toast('Copiado'); }catch(e){ toast('No se pudo copiar'); } }
+
+/* ========== Hoja modal ========== */
+function sheet(html){
+  const s = $('#sheet'); s.innerHTML = '<div role="dialog" aria-modal="true">' + html + '</div>'; s.hidden = false;
+  const x = s.querySelector('#shX'); if(x) x.onclick = closeSheet;
+  const f = s.querySelector('button,textarea,input'); if(f) f.focus();
+}
+function closeSheet(){ $('#sheet').hidden = true; $('#sheet').innerHTML = ''; }
+$('#sheet').addEventListener('click', e => { if(e.target.id === 'sheet') closeSheet(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeSheet(); $('#drawer').hidden = true; } });
+function confirmBox(msg, ok, label){
+  sheet(`<h3>${esc(msg)}</h3><div class="row" style="margin-top:14px"><button class="pri" id="cfY">${esc(label || 'Sí, continuar')}</button><button id="shX">Cancelar</button></div>`);
+  $('#cfY').onclick = () => { closeSheet(); ok(); };
+}
+
+/* ========== Navegación ========== */
+let route = 'inicio';
+const state = {study:null, sermon:null, ntab:'notes', nq:'', sq:'', sopt:{mode:'all', test:'', book:'', acc:true}, sres:null, slimit:150, chat:[], showBooks:false, sel:null, ropt:false, pick:false, vmenu:false};
+function navHtml(cls){
+  return NAV.map(([id, l], i) => (id === 'recursos' ? '<div class="sep">Biblioteca</div>' : '') + `<a href="#${id}" class="${route === id ? 'on' : ''}">${ic(id)}<span>${l}</span></a>`).join('');
+}
+function paintNav(){
+  $('#nav').innerHTML = navHtml();
+  $('#bottom').innerHTML = BOTTOM.map(([id, l]) => `<a href="${id === 'mas' ? '#' : '#' + id}" data-k="${id}" class="${route === id || (id === 'mas' && !BOTTOM.some(b => b[0] === route)) ? 'on' : ''}">${ic(id)}<span>${l}</span></a>`).join('');
+}
+$('#bottom').addEventListener('click', e => { const a = e.target.closest('a'); if(a && a.dataset.k === 'mas'){ e.preventDefault(); openDrawer(); } });
+$('#menuBtn').onclick = openDrawer;
+function openDrawer(){ const d = $('#drawer'); d.innerHTML = '<div><p style="color:#c9c2ae;padding:0 12px" class="small">Biblioteca Bíblica</p>' + navHtml() + '</div>'; d.hidden = false; }
+$('#drawer').addEventListener('click', e => { if(e.target.id === 'drawer' || e.target.closest('a')) $('#drawer').hidden = true; });
+function go(r){ if(location.hash !== '#' + r) location.hash = r; else render(); }
+window.addEventListener('hashchange', () => { route = location.hash.slice(1) || 'inicio'; render(); window.scrollTo(0, 0); });
+$('#gsearch').addEventListener('submit', e => {
+  e.preventDefault(); const q = $('#gq').value.trim(); if(!q) return;
+  const r = parseRef(q);
+  if(r){ openPassage(r.b, r.c, r.v); $('#gq').value = ''; return; }
+  state.sq = q; state.sres = null; go('buscar'); setTimeout(runSearch, 0);
+});
+function openPassage(b, c, v){ setProf({last:{b, c}}); state.sel = v ? vid(b, c, v) : null; state.showBooks = false; go('biblia'); if(v) setTimeout(() => { const el = document.getElementById('v' + v); if(el) el.scrollIntoView({block:'center'}); }, 30); }
+
+/* ========== Render ========== */
+function render(){
+  paintNav();
+  document.body.classList.toggle('rd', route === 'biblia');
+  const V = $('#view');
+  const views = {inicio:vHome, biblia:vBible, buscar:vSearch, estudios:vStudies, notas:vNotes, predicaciones:vSermons, asistente:vAssist, recursos:vResources, diccionario:vDict, atlas:vAtlas, cronologia:vChron, personajes:vPeople};
+  (views[route] || vHome)(V);
+}
+
+/* ---- Inicio ---- */
+const TILES = [
+ ['biblia','Biblia','biblia'],['comparar','Comparador de versiones','comparar'],['strong','Strong','strong'],['buscar','Concordancia','buscar'],
+ ['diccionario','Diccionario bíblico','diccionario'],['atlas','Atlas bíblico','atlas'],['cronologia','Cronología','cronologia'],['personajes','Personajes','personajes'],
+ ['estudios','Estudios doctrinales','estudios'],['predicaciones','Predicaciones','predicaciones'],['asistente','Asistente bíblico','asistente'],['notas','Notas y marcadores','notas']
+];
+function openTile(k){
+  if(k === 'comparar'){ const o = Object.values(VERS).find(x => (x.data || x.file) && x.id !== curVer().id); if(o) setProf({cmp:o.id}, true); state.ropt = true; go('biblia'); return; }
+  if(k === 'strong'){ state.dtab = 'strong'; go('diccionario'); return; }
+  if(k === 'diccionario'){ state.dtab = 'palabras'; go('diccionario'); return; }
+  go(k);
+}
+function vHome(V){
+  const B = BIBLE(), {b, c} = S.prof.last;
+  const total = 1189, read = Object.keys(S.prof.read).length, pct = Math.round(read / total * 1000) / 10;
+  let next = null;
+  outer: for(let i = 0; i < 66; i++) for(let j = 1; j <= B[i].length; j++) if(!S.prof.read[(i+1) + '-' + j]){ next = [i+1, j]; break outer; }
+  const recentNotes = Object.entries(S.notes).sort((a, z) => z[1].u - a[1].u).slice(0, 4);
+  const bms = Object.entries(S.bookmarks).sort((a, z) => z[1].t - a[1].t).slice(0, 6);
+  const heb = verseText(vid(58, 4, 12)), hebShort = heb.split(',')[0];
+  V.innerHTML = `
+  <section class="homehero">
+    <img src="img/inicio.jpg" alt="Una Biblia abierta sobre una piedra al atardecer">
+    <div class="hh-in">
+      <h1>Estudia la Palabra de Dios en profundidad</h1>
+      <p class="hv">«${esc(hebShort)}…»<span>Hebreos 4:12</span></p>
+    </div>
+  </section>
+  <section class="band" style="padding-top:18px"><div class="wrap">
+    <div class="cont">
+      <div><span class="mute small">Continúa leyendo</span><b>${esc(refName(b, c))}</b><span class="mute small">${read} de ${total} capítulos leídos · ${pct}%</span><div class="meter"><i style="width:${pct}%"></i></div></div>
+      <button class="gold" id="hCont">Leer ${ic('biblia')}</button>
+    </div>
+    ${installCard()}
+    <div class="tiles">${TILES.map(([k, t, i]) => `<button class="tile" data-tile="${k}">${ic(i)}<span>${t}</span></button>`).join('')}</div>
+    ${next ? `<p class="small mute" style="margin-top:14px">Siguiente capítulo sin leer: <a href="#" id="hNext">${esc(refName(next[0], next[1]))}</a></p>` : ''}
+  </div></section>
+  <section class="band" style="padding-top:0"><div class="wrap grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
+    <div><h2>Notas recientes</h2>${recentNotes.length ? '<div class="list">' + recentNotes.map(([id, n]) => noteItem(id, n, true)).join('') + '</div>' : '<p class="mute">Toca cualquier versículo en la Biblia para escribir una nota.</p>'}</div>
+    <div><h2>Marcadores</h2>${bms.length ? '<div class="list">' + bms.map(([id]) => verseItem(id)).join('') + '</div>' : '<p class="mute">Aún no tienes marcadores.</p>'}</div>
+  </div></section>`;
+  $('#hCont').onclick = () => openPassage(b, c);
+  if(next) $('#hNext').onclick = e => { e.preventDefault(); openPassage(next[0], next[1]); };
+  V.querySelectorAll('[data-tile]').forEach(x => x.onclick = () => openTile(x.dataset.tile));
+  bindInstall(V);
+  bindRefs(V);
+}
+function verseText(id){ const [b, c, v] = pv(id); const t = (BIBLE()[b-1] || [])[c-1]; return t ? t[v-1] || '' : ''; }
+function verseItem(id){ const [b, c, v] = pv(id); return `<div class="item"><a href="#" class="ref" data-ref="${id}">${esc(refName(b, c, v))}</a><q>${esc(verseText(id))}</q></div>`; }
+function noteItem(id, n, short){
+  const r = n.ref ? pv(n.ref) : null;
+  return `<div class="item">${r ? `<a href="#" class="ref" data-ref="${esc(n.ref)}">${esc(refName(...r))}</a>` : '<b>Nota general</b>'} <span class="mute small">· ${fmtDate(n.u)}</span>
+  <div style="white-space:pre-wrap;margin-top:4px">${esc(short && n.text.length > 220 ? n.text.slice(0, 220) + '…' : n.text)}</div>
+  ${n.tags && n.tags.length ? '<div class="row" style="margin-top:6px">' + n.tags.map(t => `<span class="pill">${esc(t)}</span>`).join('') + '</div>' : ''}
+  ${short ? '' : `<div class="row" style="margin-top:8px"><button data-edit="${id}">Editar</button><button class="ghost" data-del="${id}">Borrar</button></div>`}</div>`;
+}
+function bindRefs(V){ V.querySelectorAll('[data-ref]').forEach(a => a.onclick = e => { e.preventDefault(); const [b, c, v] = pv(a.dataset.ref); openPassage(b, c, v); }); }
+
+/* ---- Biblia ---- */
+let TIT = null;
+function loadTitles(){ if(TIT) return Promise.resolve(TIT); return fetch('data/titulos.json').then(r => r.json()).then(d => TIT = d).catch(() => null); }
+function headsFor(b, c){ const h = TIT && TIT.h[b + '-' + c]; if(!h) return {}; const m = {}, rv = curVer().id !== 'pddpt'; h.forEach(([v, t]) => { (m[v] = m[v] || []).push(rv ? t.replace(/YAVÉ/g, 'Jehová') : t); }); return m; }
+function chapterHtml(ver, b, c, data, sel){
+  const hs = S.prof.heads === false ? {} : headsFor(b, c), par = S.prof.lay === 'p';
+  const vs = data.map((t, i) => (hs[i+1] ? hs[i+1].map(h => `${par ? '</p>' : ''}<h3 class="sh">${esc(h)}</h3>${par ? '<p class="par">' : ''}`).join('') : '') + (sel ? verseSpan(b, c, i+1, t) : `<span class="v"><sup>${i+1}</sup>${esc(t)}</span>`)).join(' ');
+  return `<header class="chtop">${c === 1 && TIT ? `<p class="btitle">${esc(TIT.t[b-1])}</p>` : ''}<h1 class="chname">${esc(refName(b, c))}</h1>${ver ? `<span class="chver">${esc(ver.name)}</span>` : ''}</header>${par ? `<p class="par">${vs}</p>` : vs}`;
+}
+function vBible(V){
+  const B = BIBLE(); let {b, c} = S.prof.last; if(!B[b-1] || !B[b-1][c-1]){ b = 43; c = 1; }
+  if(!TIT){ loadTitles().then(() => { if(route === 'biblia') render(); }); }
+  const vers = Object.values(VERS).filter(x => x.data || x.file);
+  const cmp = S.prof.cmp && VERS[S.prof.cmp] && VERS[S.prof.cmp].data && S.prof.cmp !== curVer().id ? VERS[S.prof.cmp] : null;
+  const isRead = !!S.prof.read[b + '-' + c];
+  const avail = bi => (B[bi] && B[bi].length) ? '' : ' (pendiente)';
+  const theme = document.documentElement.dataset.theme || 'dark';
+  const panel = state.pick ? 'pick' : state.vmenu ? 'ver' : state.ropt ? 'opt' : '';
+  V.innerHTML = `<div class="rtop"><div class="rtop-in">
+     <button id="rRef" class="pillb" aria-expanded="${panel === 'pick'}">${esc(refName(b, c))} ${ic('abajo')}</button>
+     <span class="sp"></span>
+     <button id="rVer" class="pillb" aria-expanded="${panel === 'ver'}" aria-label="Cambiar versión">${esc(curVer().abbr)}</button>
+     <button id="rAud" class="circb ${TTS.on ? 'on' : ''}" aria-label="${TTS.on ? 'Detener lectura' : 'Escuchar el capítulo'}">${ic(TTS.on ? 'stop' : 'play')}</button>
+     <button id="rOpt" class="circb aa" aria-expanded="${panel === 'opt'}" aria-label="Letra, tema y opciones">A<span>A</span></button>
+   </div>
+   ${panel === 'pick' ? `<div class="rpanel">
+     <label>Libro<select id="bSel">${BOOKS.map(([n], i) => `<option value="${i+1}" ${i+1 === b ? 'selected' : ''}>${n}${avail(i)}</option>`).join('')}</select></label>
+     <span class="mute small">Capítulo</span>
+     <div class="chgrid">${B[b-1].map((_, i) => `<button data-ch="${i+1}" class="${i+1 === c ? 'on' : ''}">${i+1}</button>`).join('')}</div>
+     <button id="bIdx" class="ghost" style="justify-self:start">${state.showBooks ? 'Ocultar índice de libros' : 'Ver índice de libros'}</button>
+     ${state.showBooks ? booksIndex() : ''}
+   </div>` : ''}
+   ${panel === 'ver' ? `<div class="rpanel"><div class="vlist">${vers.map(x => `<button data-ver="${esc(x.id)}" class="${x.id === curVer().id ? 'on' : ''}"><b>${esc(x.abbr)}</b><span>${esc(x.name)}</span><small>${esc(x.lic)}</small></button>`).join('')}</div>
+     <label>Comparar lado a lado con<select id="kSel"><option value="">Sin comparación</option>${vers.filter(x => x.id !== curVer().id).map(x => `<option value="${esc(x.id)}" ${cmp && cmp.id === x.id ? 'selected' : ''}>${esc(x.abbr)} · ${esc(x.name)}</option>`).join('')}</select></label></div>` : ''}
+   ${panel === 'opt' ? `<div class="rpanel">
+     <div class="row"><span class="olab">Letra</span><button id="fsM" aria-label="Letra más pequeña">A−</button><button id="fsP" aria-label="Letra más grande">A+</button></div>
+     <div class="row"><span class="olab">Tema</span><button id="thT">${theme === 'light' ? 'Cambiar a oscuro' : 'Cambiar a claro'}</button></div>
+     <div class="row"><span class="olab">Versículos</span><div class="seg"><button data-lay="v" class="${S.prof.lay !== 'p' ? 'on' : ''}">Separados</button><button data-lay="p" class="${S.prof.lay === 'p' ? 'on' : ''}">En párrafo</button></div></div>
+     <div class="row"><span class="olab">Títulos</span><div class="seg"><button data-hd="1" class="${S.prof.heads !== false ? 'on' : ''}">Mostrar</button><button data-hd="0" class="${S.prof.heads === false ? 'on' : ''}">Ocultar</button></div></div>
+   </div>` : ''}
+  </div>
+  <section class="band rband"><div class="wrap">
+   <div class="cols" style="--n:${cmp ? 2 : 1}">
+     <article class="text rtext ${S.prof.lay === 'p' ? 'lay-p' : ''}" style="--fs:${S.prof.fs}px">${chapterHtml(cmp ? curVer() : null, b, c, B[b-1][c-1], true)}</article>
+     ${cmp ? `<article class="text rtext ${S.prof.lay === 'p' ? 'lay-p' : ''}" style="--fs:${S.prof.fs}px">${(cmp.data[b-1] || [])[c-1] ? chapterHtml(cmp, b, c, cmp.data[b-1][c-1], false) : '<p class="mute">Este capítulo no está en esta versión.</p>'}</article>` : ''}
+   </div>
+   <div class="chend">
+     <button class="${isRead ? '' : 'gold'}" id="mRead">${isRead ? '✓ Capítulo leído' : 'Marcar capítulo como leído'}</button>
+     <p class="mute small">${esc(curVer().name)} · ${esc(curVer().lic)}.${TIT && S.prof.heads !== false ? ' Títulos de sección: Palabra de Dios para ti (CC BY-SA 4.0).' : ''}</p>
+   </div>
+  </div></section>
+  <button id="prv" class="navf l" aria-label="Capítulo anterior">${ic('izq')}</button>
+  <button id="nxt" class="navf r" aria-label="Capítulo siguiente">${ic('der')}</button>`;
+  const tog = k => { const was = state[k]; state.pick = state.vmenu = state.ropt = false; state[k] = !was; render(); };
+  $('#rRef').onclick = () => tog('pick'); $('#rVer').onclick = () => tog('vmenu'); $('#rOpt').onclick = () => tog('ropt');
+  $('#rAud').onclick = () => { if(TTS.on){ ttsStop(); return; } const st = state.sel && state.sel.startsWith(b + '-' + c + '-') ? pv(state.sel)[2] : 1; ttsPlay(B[b-1][c-1].map((t, i) => [vid(b, c, i+1), t]).slice(st - 1)); };
+  V.querySelectorAll('[data-ver]').forEach(x => x.onclick = async () => { const id = x.dataset.ver; if(id === curVer().id){ state.vmenu = false; render(); return; } if(await ensureVer(id)){ const o = {ver:id}; if(S.prof.cmp === id) o.cmp = ''; state.vmenu = false; setProf(o, true); render(); } });
+  if(panel === 'pick'){
+    $('#bSel').onchange = e => { setProf({last:{b:+e.target.value, c:1}}); render(); };
+    V.querySelectorAll('[data-ch]').forEach(x => x.onclick = () => { state.pick = false; state.sel = null; setProf({last:{b, c:+x.dataset.ch}}); render(); window.scrollTo(0, 0); });
+    $('#bIdx').onclick = () => { state.showBooks = !state.showBooks; render(); };
+  }
+  if(panel === 'ver') $('#kSel').onchange = async e => { const id = e.target.value; if(!id || await ensureVer(id)){ state.vmenu = false; setProf({cmp:id}, true); render(); } };
+  if(panel === 'opt'){
+    $('#fsM').onclick = () => { setProf({fs:Math.max(15, S.prof.fs - 1)}); render(); };
+    $('#fsP').onclick = () => { setProf({fs:Math.min(30, S.prof.fs + 1)}); render(); };
+    $('#thT').onclick = () => { setTheme(theme === 'light' ? 'dark' : 'light'); render(); };
+    V.querySelectorAll('[data-lay]').forEach(x => x.onclick = () => { setProf({lay:x.dataset.lay}); render(); });
+    V.querySelectorAll('[data-hd]').forEach(x => x.onclick = () => { setProf({heads:x.dataset.hd === '1'}); render(); });
+  }
+  const step = d => { let nb = b, nc = c + d; if(nc < 1){ nb = b - 1; if(nb < 1) return; nc = B[nb-1].length; } else if(nc > B[b-1].length){ nb = b + 1; if(nb > 66) return; nc = 1; } ttsStop(); state.sel = null; state.pick = state.vmenu = state.ropt = false; setProf({last:{b:nb, c:nc}}); render(); window.scrollTo(0, 0); };
+  $('#prv').onclick = () => step(-1); $('#nxt').onclick = () => step(1);
+  if(b === 1 && c === 1) $('#prv').hidden = true; if(b === 66 && c === B[65].length) $('#nxt').hidden = true;
+  $('#mRead').onclick = () => { const r = Object.assign({}, S.prof.read); if(r[b + '-' + c]) delete r[b + '-' + c]; else r[b + '-' + c] = 1; setProf({read:r}, true); toast(r[b + '-' + c] ? 'Capítulo marcado como leído' : 'Marca quitada'); render(); };
+  V.querySelectorAll('.text .v[data-id]').forEach(s => s.onclick = () => selectVerse(s.dataset.id));
+  V.querySelectorAll('[data-book]').forEach(x => x.onclick = () => { state.showBooks = false; state.pick = false; setProf({last:{b:+x.dataset.book, c:1}}); render(); });
+  vbar();
+}
+function setTheme(t){ document.documentElement.dataset.theme = t; try{ localStorage.setItem('bb.theme', t); }catch(e){} }
+try{ setTheme(localStorage.getItem('bb.theme') || 'dark'); }catch(e){ setTheme('dark'); }
+function selectVerse(id){
+  state.sel = state.sel === id ? null : id;
+  document.querySelectorAll('.text .v.sel').forEach(x => x.classList.remove('sel'));
+  const el = state.sel ? document.querySelector(`.text .v[data-id="${id}"]`) : null;
+  if(el) el.classList.add('sel');
+  vbar();
+  if(el){ const r = el.getBoundingClientRect(), bar = $('#vbar'); if(bar && r.bottom > bar.getBoundingClientRect().top - 10) window.scrollBy({top:r.bottom - bar.getBoundingClientRect().top + 40, behavior:'smooth'}); }
+}
+function vbar(){
+  let bar = $('#vbar');
+  if(route !== 'biblia' || !state.sel){ if(bar) bar.remove(); return; }
+  if(!bar){ bar = document.createElement('div'); bar.id = 'vbar'; document.body.appendChild(bar); }
+  const id = state.sel, [b, c, v] = pv(id), bm = !!S.bookmarks[id], ot = b <= OT;
+  bar.innerHTML = `<div class="vb-h"><b>${esc(refName(b, c, v))}</b><button class="icb" id="vbX" aria-label="Quitar selección">${ic('cerrar')}</button></div>
+   <div class="vb-a">
+    <button data-a="aud">${ic(TTS.on ? 'stop' : 'audio')}<span>${TTS.on ? 'Detener' : 'Audio'}</span></button>
+    <button data-a="nota">${ic('notas')}<span>Nota</span></button>
+    <button data-a="bm" class="${bm ? 'on' : ''}">${ic('marcador')}<span>${bm ? 'Marcado' : 'Marcar'}</span></button>
+    <button data-a="sh">${ic('compartir')}<span>Compartir</span></button>
+    <button data-a="orig">${ic('strong')}<span>${ot ? 'Hebreo' : 'Griego'}</span></button>
+    <button data-a="mas">${ic('mas')}<span>Más</span></button>
+   </div>`;
+  $('#vbX').onclick = () => selectVerse(id);
+  bar.querySelectorAll('[data-a]').forEach(x => x.onclick = () => {
+    const a = x.dataset.a, t = verseText(id), ref = refName(b, c, v);
+    if(a === 'aud'){ if(TTS.on) ttsStop(); else ttsPlay([[id, t]]); }
+    else if(a === 'nota' || a === 'mas') verseMenu(id, a === 'nota');
+    else if(a === 'bm'){ if(S.bookmarks[id]){ del('bookmarks', id); toast('Marcador quitado'); } else { put('bookmarks', id, {ref:id, t:now()}); toast('Marcador agregado'); } const el = document.querySelector(`.text .v[data-id="${id}"]`); if(el) el.outerHTML = verseSpan(b, c, v, t); const n = document.querySelector(`.text .v[data-id="${id}"]`); if(n) n.onclick = () => selectVerse(id); vbar(); }
+    else if(a === 'sh'){ const txt = `«${t}» ${ref} (${curVer().abbr})`; if(navigator.share) navigator.share({text:txt}).catch(() => {}); else copyText(txt); }
+    else if(a === 'orig') openOrig(id);
+  });
+}
+/* ---- Lectura en voz alta ---- */
+const TTS = {on:false, q:[], i:0};
+function ttsVoice(){ const vs = speechSynthesis.getVoices(); return vs.find(v => /^es(-|_)(MX|US|419)/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null; }
+function ttsPlay(list){
+  if(!('speechSynthesis' in window)){ toast('Este navegador no puede leer en voz alta'); return; }
+  speechSynthesis.cancel(); TTS.on = true; TTS.q = list; TTS.i = 0; ttsNext(); if(route === 'biblia'){ const r = $('#rAud'); if(r){ r.innerHTML = ic('stop'); r.classList.add('on'); } vbar(); }
+}
+function ttsNext(){
+  document.querySelectorAll('.v.reading').forEach(x => x.classList.remove('reading'));
+  if(!TTS.on || TTS.i >= TTS.q.length){ ttsStop(); return; }
+  const [id, t] = TTS.q[TTS.i++], el = document.querySelector(`.text .v[data-id="${id}"]`);
+  if(el){ el.classList.add('reading'); if(TTS.q.length > 1) el.scrollIntoView({block:'center', behavior:'smooth'}); }
+  const u = new SpeechSynthesisUtterance(t), vo = ttsVoice(); u.lang = vo ? vo.lang : 'es-ES'; if(vo) u.voice = vo; u.rate = .95;
+  u.onend = ttsNext; u.onerror = () => ttsStop();
+  speechSynthesis.speak(u);
+}
+function ttsStop(){
+  const was = TTS.on; TTS.on = false; TTS.q = [];
+  try{ speechSynthesis.cancel(); }catch(e){}
+  document.querySelectorAll('.v.reading').forEach(x => x.classList.remove('reading'));
+  if(was && route === 'biblia'){ const r = $('#rAud'); if(r){ r.innerHTML = ic('audio'); r.classList.remove('on'); } vbar(); }
+}
+window.addEventListener('hashchange', () => { ttsStop(); vbar(); });
+/* ---- Texto original (hebreo / griego) ---- */
+const ORIG = {}, ORIGL = {};
+function loadOrig(b){
+  if(ORIG[b]) return Promise.resolve(ORIG[b]);
+  if(!ORIGL[b]) ORIGL[b] = fetch('data/orig/' + b + '.json').then(r => r.json()).then(d => ORIG[b] = d).catch(() => { delete ORIGL[b]; return null; });
+  return ORIGL[b];
+}
+async function openOrig(id, tab){
+  const [b, c, v] = pv(id), ot = b <= OT, ref = refName(b, c, v);
+  tab = tab || 'orig';
+  sheet(`<div class="ohead"><h3>${esc(ref)}</h3><button class="icb" id="shX" aria-label="Cerrar">${ic('cerrar')}</button></div>
+   <div class="tabs"><button data-ot="orig" class="${tab === 'orig' ? 'on' : ''}">${ot ? 'Hebreo' : 'Griego'}</button><button data-ot="tr" class="${tab === 'tr' ? 'on' : ''}">Traducción</button></div>
+   <div id="oBody"><p class="mute">Cargando el texto ${ot ? 'hebreo' : 'griego'}…</p></div>`);
+  $('#sheet').querySelectorAll('[data-ot]').forEach(x => x.onclick = () => openOrig(id, x.dataset.ot));
+  const body = $('#oBody');
+  if(tab === 'tr'){
+    const vs = Object.values(VERS).filter(x => x.data && x.data[b-1] && x.data[b-1][c-1]);
+    body.innerHTML = vs.map(x => `<div class="item"><span class="pill">${esc(x.abbr)}</span><p style="font-family:var(--read);margin:6px 0 0">${esc(x.data[b-1][c-1][v-1] || '')}</p></div>`).join('');
+    return;
+  }
+  const [d] = await Promise.all([loadOrig(b), ensureStrong(ot ? 'H' : 'G')]);
+  if(!$('#oBody')) return;
+  const ws = d && d[c-1] && d[c-1][v-1];
+  if(!ws || !ws.length){ body.innerHTML = '<p class="mute">No hay texto original para este versículo (la numeración puede variar).</p>'; return; }
+  const draw = es => {
+    if(!$('#oBody')) return;
+    const sd = STR[ot ? 'H' : 'G'] || {};
+    const seen = new Set(), an = ws.filter(w => w[2] && !seen.has(w[2]) && seen.add(w[2]));
+    body.innerHTML = `<div class="ilin" dir="${ot ? 'rtl' : 'ltr'}">${ws.map((w, i) => `<div class="iw"><span class="ow" lang="${ot ? 'he' : 'el'}">${esc(w[0])}</span><span class="tlit" dir="ltr">${esc(ot ? w[1].toLowerCase() : w[1])}</span><span class="gl" dir="ltr">${esc((es && es[i]) || w[3])}</span>${w[2] ? `<a href="#" class="sn" data-sn="${w[2]}" dir="ltr">${w[2]}</a>` : ''}</div>`).join('')}</div>
+     ${es ? '' : `<p class="mute small">${ot ? 'Glosas en inglés. ' + (TRG.busy ? 'Traduciendo al español…' : '') : ''}</p>`}
+     <h3 style="margin-top:16px">Análisis Strong</h3>
+     <div class="anl">${an.map(w => { const e = sd[w[2]]; return `<a href="#" data-sn="${w[2]}"><b>${w[2]}</b><span lang="${ot ? 'he' : 'el'}" class="lem">${esc(e ? e.l : w[0])}</span><span class="mute">${esc(e ? e.t : w[1])}</span><span>${esc((TR[w[2]] && TR[w[2]].def ? TR[w[2]].def.split(/[.;]/)[0] : (e ? e.k : w[3])).slice(0, 90))}</span></a>`; }).join('')}</div>
+     <p class="mute small" style="margin-top:14px">${ot ? 'Texto hebreo de Leningrado' : 'Texto griego del Textus Receptus (base de la Reina-Valera)'} con análisis de palabras: STEPBible.org (${ot ? 'TAHOT' : 'TAGNT'}), CC BY 4.0. ${ot ? 'Las glosas en español son traducción automática.' : 'Glosas en español de STEPBible.'} Toca un número Strong para ver su definición.</p>`;
+    bindStrong(body);
+  };
+  if(!ot){ draw(ws.map(w => w[4] || w[3])); return; }
+  const cached = await getGloss(id);
+  if(cached && cached.length === ws.length){ draw(cached); return; }
+  draw(null);
+  const es = await transGloss(id, ws);
+  if(es && $('#oBody')) draw(es);
+}
+const TRG = {busy:false};
+async function getGloss(id){
+  try{ const t = localStorage.getItem('bb.ig.' + id); if(t) return JSON.parse(t); }catch(e){}
+  try{ const db = await (window.claude && window.claude.use ? window.claude.use('db') : null); if(db){ const sn = await db.doc('interlineal/' + id).get(); if(sn.exists){ const g = sn.data().es; try{ localStorage.setItem('bb.ig.' + id, JSON.stringify(g)); }catch(e){} return g; } } }catch(e){}
+  return null;
+}
+async function transGloss(id, ws){
+  const sample = await getSample(); if(!sample) return null;
+  TRG.busy = true;
+  try{
+    const src = ws.map(w => w[3]);
+    const res = await sample(`Traduce al español cada glosa de este análisis palabra por palabra del hebreo bíblico (${refName(...pv(id))}). Son traducciones literales de una sola palabra hebrea cada una. Mantén el orden y la brevedad, sin explicar. Traduce "<obj.>" como "(objeto)". Usa el vocabulario de la Reina-Valera (por ejemplo LORD = Jehová, God = Dios). Responde solo con un arreglo JSON de ${src.length} cadenas.\n\n${JSON.stringify(src)}`, {modelTier:'quick'});
+    const m = (res.text || '').match(/\[[\s\S]*\]/); const es = m ? JSON.parse(m[0]) : null;
+    if(!Array.isArray(es) || es.length !== src.length) return null;
+    const g = es.map(x => String(x).slice(0, 60));
+    try{ localStorage.setItem('bb.ig.' + id, JSON.stringify(g)); }catch(e){}
+    try{ const db = await window.claude.use('db'); if(db) await db.doc('interlineal/' + id).set({es:g, auto:true, t:now()}); }catch(e){}
+    return g;
+  }catch(e){ return null; } finally { TRG.busy = false; }
+}
+function booksIndex(){
+  const B = BIBLE();
+  const grp = (from, to, t) => `<h3>${t}</h3><div class="grid">${BOOKS.slice(from, to).map(([n], i) => `<button data-book="${from+i+1}">${n} <span class="mute small">${B[from+i] && B[from+i].length ? B[from+i].length + ' cap.' : 'pendiente'}</span></button>`).join('')}</div>`;
+  return `<div class="books card" style="margin-top:12px">${grp(0, OT, 'Antiguo Testamento')}${grp(OT, 66, 'Nuevo Testamento')}<p class="mute small" style="margin-top:12px">Disponibilidad según la versión ${esc(curVer().abbr)}.</p></div>`;
+}
+function verseSpan(b, c, v, t){
+  const id = vid(b, c, v), h = S.highlights[id], bm = S.bookmarks[id], nt = Object.values(S.notes).some(n => n.ref === id);
+  return `<span class="v ${h ? 'h' + h.color : ''} ${state.sel === id ? 'sel' : ''}" id="v${v}" data-id="${id}" tabindex="0"><sup>${v}</sup>${esc(t)}${bm ? '<span class="mk" title="Marcador">◆</span>' : ''}${nt ? '<span class="mk" title="Tiene nota">✎</span>' : ''}</span>`;
+}
+{ let ly = 0; addEventListener('scroll', () => { const y = scrollY; if(Math.abs(y - ly) < 8) return; document.body.classList.toggle('hidetop', y > ly && y > 120); ly = y; }, {passive:true}); }
+document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.classList && e.target.classList.contains('v') && e.target.dataset.id) selectVerse(e.target.dataset.id); });
+function verseMenu(id, focusNote){
+  const [b, c, v] = pv(id), t = verseText(id), ref = refName(b, c, v);
+  const notes = Object.entries(S.notes).filter(([, n]) => n.ref === id);
+  sheet(`<h3>${esc(ref)}</h3><p style="font-family:var(--read)">${esc(t)}</p>
+   <div class="row"><button class="pri" id="mBm">${S.bookmarks[id] ? 'Quitar marcador' : 'Agregar marcador'}</button><button id="mCp">Copiar versículo</button><button id="mAs">Preguntar al asistente</button></div>
+   <label>Resaltar</label><div class="row">${[1,2,3].map(k => `<button class="sw" style="background:var(--h${k})" data-h="${k}" aria-label="Color ${k}"></button>`).join('')}<button data-h="0">Quitar</button></div>
+   <label for="nTxt">Nueva nota</label><textarea id="nTxt" placeholder="Observación, pregunta, aplicación…"></textarea>
+   <label for="nTags">Etiquetas (separadas por coma)</label><input id="nTags" placeholder="doctrina, predicación">
+   <div class="row" style="margin-top:10px"><button class="pri" id="nSave">Guardar nota</button><button id="shX">Cerrar</button></div>
+   ${(() => { const pe = (VPE[id] || []).slice(0, 10); return pe.length ? '<h3 style="margin-top:18px">Personajes en este versículo</h3><div class="row">' + pe.map(i => `<button data-pe="${i}">${esc(PE[i].n)}</button>`).join('') + '</div>' : ''; })()}
+   ${(() => { const pl = (VPL[id] || []).slice(0, 8); return pl.length ? '<h3 style="margin-top:18px">Lugares en este versículo</h3><div class="row">' + pl.map(i => `<button data-pl="${i}">${esc(PL[i].n)}</button>`).join('') + '</div>' : ''; })()}
+   ${(() => { const dw = dictFind(t); return dw.length ? '<h3 style="margin-top:18px">Palabras de este versículo</h3><div class="list">' + dw.map(dictCard).join('') + '</div>' : ''; })()}
+   ${notes.length ? '<h3 style="margin-top:18px">Notas de este versículo</h3>' + notes.map(([, n]) => `<div class="note" style="margin-bottom:8px">${esc(n.text)}</div>`).join('') : ''}`);
+  $('#sheet').querySelectorAll('[data-pe]').forEach(b => b.onclick = () => { closeSheet(); state.pe = +b.dataset.pe; go('personajes'); });
+  $('#sheet').querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { closeSheet(); state.pl = +b.dataset.pl; go('atlas'); });
+  bindStrong($('#sheet')); $('#sheet').querySelectorAll('[data-ref]').forEach(a => a.onclick = e => { e.preventDefault(); closeSheet(); const [b2, c2, v2] = pv(a.dataset.ref); openPassage(b2, c2, v2); });
+  $('#mBm').onclick = () => { if(S.bookmarks[id]) del('bookmarks', id); else put('bookmarks', id, {ref:id, t:now()}); closeSheet(); render(); };
+  $('#mCp').onclick = () => copyText(`«${t}» ${ref} (${curVer().abbr})`);
+  $('#mAs').onclick = () => { closeSheet(); state.prefill = `Explica ${ref} en su contexto.`; go('asistente'); };
+  document.querySelectorAll('#sheet [data-h]').forEach(x => x.onclick = () => { const k = +x.dataset.h; if(k) put('highlights', id, {ref:id, color:k, t:now()}); else del('highlights', id); closeSheet(); render(); });
+  if(focusNote) setTimeout(() => { const n = $('#nTxt'); if(n){ n.scrollIntoView({block:'center'}); n.focus(); } }, 50);
+  $('#nSave').onclick = () => { const tx = $('#nTxt').value.trim(); if(!tx){ toast('Escribe la nota'); return; } put('notes', uid(), {ref:id, text:tx, tags:tagList($('#nTags').value), t:now(), u:now()}); closeSheet(); toast('Nota guardada'); render(); };
+}
+const tagList = s => s.split(',').map(x => x.trim()).filter(Boolean).slice(0, 12);
+
+/* ---- Búsqueda ---- */
+function vSearch(V){
+  const o = state.sopt;
+  V.innerHTML = `<section class="band"><div class="wrap">
+   <h1>Búsqueda y concordancia</h1>
+   <p class="mute">Busca en ${esc(curVer().name)}. Escribe una referencia (Hch 2:38) para abrirla, o una palabra o frase para ver todas sus apariciones.</p>
+   <form id="sF" class="row" style="margin:14px 0"><input id="sQ" class="grow" type="search" value="${esc(state.sq)}" placeholder="Ej. gracia, «nombre de Jesús», Juan 3:16" aria-label="Texto a buscar"><button class="pri">Buscar</button></form>
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px">
+     <select id="sM" aria-label="Modo"><option value="all">Todas las palabras</option><option value="exact">Frase exacta</option><option value="word">Palabra completa</option><option value="any">Cualquier palabra</option></select>
+     <select id="sT" aria-label="Testamento"><option value="">Toda la versión</option><option value="ot">Antiguo Testamento</option><option value="nt">Nuevo Testamento</option></select>
+     <select id="sB" aria-label="Libro"><option value="">Todos los libros</option>${BOOKS.map(([n], i) => `<option value="${i+1}">${n}</option>`).join('')}</select>
+     <label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="sA" style="width:22px;min-height:22px" ${o.acc ? 'checked' : ''}> Ignorar acentos</label>
+   </div>
+   <div id="sOut" style="margin-top:20px"></div>
+  </div></section>`;
+  $('#sM').value = o.mode; $('#sT').value = o.test; $('#sB').value = o.book;
+  const upd = () => { o.mode = $('#sM').value; o.test = $('#sT').value; o.book = $('#sB').value; o.acc = $('#sA').checked; };
+  ['#sM','#sT','#sB','#sA'].forEach(s => $(s).onchange = () => { upd(); if(state.sq) runSearch(); });
+  $('#sF').onsubmit = e => { e.preventDefault(); state.sq = $('#sQ').value.trim(); upd(); const r = parseRef(state.sq); if(r){ openPassage(r.b, r.c, r.v); return; } runSearch(); };
+  if(state.sres) paintResults();
+}
+function runSearch(){
+  const q = state.sq.replace(/[«»"]/g, '').trim(); const o = state.sopt; state.slimit = 150;
+  if(!q){ state.sres = null; return; }
+  const F = flat(curVer());
+  const qn = o.acc ? norm(q) : q.toLowerCase();
+  const words = qn.split(/\s+/).filter(Boolean);
+  const escR = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const wb = w => new RegExp('(^|[^\\p{L}])' + escR(w) + '(?=$|[^\\p{L}])', 'u');
+  const wre = o.mode === 'word' ? words.map(wb) : null;
+  const res = [];
+  for(const r of F){
+    if(o.test === 'ot' && r[0] > OT) continue; if(o.test === 'nt' && r[0] <= OT) continue; if(o.book && r[0] !== +o.book) continue;
+    const t = o.acc ? r[4] : r[3].toLowerCase();
+    let ok;
+    if(o.mode === 'exact') ok = t.includes(qn);
+    else if(o.mode === 'any') ok = words.some(w => t.includes(w));
+    else if(o.mode === 'word') ok = wre.every(re => re.test(t));
+    else ok = words.every(w => t.includes(w));
+    if(ok) res.push(r);
+  }
+  state.sres = {q, words: o.mode === 'exact' ? [qn] : words, res};
+  if(route === 'buscar') paintResults();
+}
+function hl(text, words, acc){
+  // resalta sin romper el escape: trabaja sobre el texto normalizado con la misma longitud
+  const base = acc ? norm(text) : text.toLowerCase();
+  if(base.length !== text.length) return esc(text);
+  const marks = new Array(text.length).fill(false);
+  words.forEach(w => { if(!w) return; let i = 0; while((i = base.indexOf(w, i)) !== -1){ for(let k = i; k < i + w.length; k++) marks[k] = true; i += w.length; } });
+  let out = '', on = false;
+  for(let i = 0; i < text.length; i++){ if(marks[i] !== on){ out += on ? '</mark>' : '<mark>'; on = marks[i]; } out += esc(text[i]); }
+  return out + (on ? '</mark>' : '');
+}
+function paintResults(){
+  const box = $('#sOut'); if(!box || !state.sres) return;
+  const {res, words, q} = state.sres;
+  const byBook = {}; res.forEach(r => byBook[r[0]] = (byBook[r[0]] || 0) + 1);
+  const top = Object.entries(byBook).sort((a, z) => z[1] - a[1]).slice(0, 8), max = top.length ? top[0][1] : 1;
+  const verseCount = flat(curVer()).length;
+  const dm = dictFind(q);
+  box.innerHTML = (dm.length ? `<div class="list" style="margin-bottom:18px">${dm.map(dictCard).join('')}</div>` : '') + `<h2>${res.length.toLocaleString('es')} versículo${res.length === 1 ? '' : 's'} con «${esc(q)}»</h2>
+   <p class="mute small">Total real en ${esc(curVer().abbr)} (${verseCount.toLocaleString('es')} versículos cargados).</p>
+   ${top.length > 1 ? `<div class="card" style="margin:12px 0"><b>Dónde aparece más</b>${top.map(([bk, n]) => `<div class="row" style="flex-wrap:nowrap;margin-top:6px"><span style="width:120px;flex:none" class="small">${BOOKS[bk-1][0]}</span><div style="flex:1;background:var(--line);border-radius:99px;height:12px"><div style="width:${n / max * 100}%;background:var(--gold);height:100%;border-radius:99px"></div></div><span class="small" style="width:44px;text-align:right">${n}</span></div>`).join('')}</div>` : ''}
+   ${res.slice(0, state.slimit).map(r => `<div class="res"><a href="#" data-ref="${vid(r[0], r[1], r[2])}">${esc(refName(r[0], r[1], r[2]))}</a> <span>${hl(r[3], words, state.sopt.acc)}</span></div>`).join('')}
+   ${res.length > state.slimit ? `<button id="sMore" style="margin-top:12px">Mostrar más (${res.length - state.slimit} restantes)</button>` : ''}`;
+  bindRefs(box); bindStrong(box);
+  const m = $('#sMore'); if(m) m.onclick = () => { state.slimit += 300; paintResults(); };
+}
+
+/* ---- Estudios ---- */
+function expandRef(s){ const r = parseRef(s); if(!r) return null; const out = []; for(let v = r.v || 1; v <= (r.v2 || r.v || 1); v++) out.push(v); return {r, vs:out}; }
+function vStudies(V){
+  const st = STUDIES.find(x => x.id === state.study);
+  if(!st){
+    V.innerHTML = `<section class="band"><div class="wrap">
+     <h1>Estudios doctrinales</h1>
+     <p class="prose">Orientación pentecostal apostólica unicitaria. Cada estudio separa el texto bíblico, la observación, la interpretación doctrinal, otras interpretaciones y la aplicación.</p>
+     <p class="note prose">${DISCLAIMER}</p>
+     <div class="grid" style="margin-top:20px">${STUDIES.slice().sort((x, y) => STUDY_CATS.indexOf(x.cat) - STUDY_CATS.indexOf(y.cat)).map(s => `<a class="card" href="#" data-st="${s.id}" style="text-decoration:none;color:inherit"><span class="pill">${esc(s.cat)}</span><h3 style="margin-top:10px">${esc(s.title)}</h3><span class="mute small">${s.refs.length} pasajes base</span></a>`).join('')}</div>
+     <h3 style="margin-top:30px">Categorías de la biblioteca</h3>
+     <div class="row">${STUDY_CATS.map(cn => { const n = STUDIES.filter(s => s.cat === cn).length; return `<span class="pill ${n ? 'ok' : ''}">${esc(cn)} · ${n ? n + ' estudio' : 'en preparación'}</span>`; }).join('')}</div>
+    </div></section>`;
+    V.querySelectorAll('[data-st]').forEach(a => a.onclick = e => { e.preventDefault(); state.study = a.dataset.st; render(); window.scrollTo(0, 0); });
+    return;
+  }
+  const passages = st.refs.map(s => { const x = expandRef(s); if(!x) return ''; const {r, vs} = x; return `<blockquote><a href="#" data-ref="${vid(r.b, r.c, r.v || 1)}">${esc(refName(r.b, r.c, r.v, r.v2))}</a>${vs.map(v => `<sup class="mute">${v}</sup> ${esc(BIBLE()[r.b-1][r.c-1][v-1] || '')}`).join(' ')}</blockquote>`; }).join('');
+  V.innerHTML = `<section class="band"><div class="wrap study prose">
+   <button class="ghost" id="stBack">← Todos los estudios</button>
+   <span class="pill" style="margin-left:6px">${esc(st.cat)}</span>
+   <h1 style="margin-top:12px">${esc(st.title)}</h1>
+   <p class="note">${DISCLAIMER}</p>
+   <section><h3>Objetivo</h3><p>${esc(st.obj)}</p></section>
+   <section><h3>Pasajes base</h3><span class="tag">Texto bíblico · ${esc(curVer().name)}</span>${passages}</section>
+   <section><h3>Contexto</h3><span class="tag">Contexto literario e histórico</span><p>${esc(st.ctx)}</p></section>
+   <section><h3>Observaciones del texto</h3><span class="tag">Lo que el texto dice</span><p>${esc(st.obs)}</p></section>
+   <section><h3>Interpretación doctrinal</h3><span class="tag">Postura pentecostal apostólica unicitaria</span><p>${esc(st.doc)}</p></section>
+   <section><h3>Otras interpretaciones</h3><span class="tag">Para comparación, no es la postura de este estudio</span><p>${esc(st.alt)}</p></section>
+   <section><h3>Aplicación pastoral</h3><p>${esc(st.app)}</p></section>
+   <section><h3>Preguntas para profundizar</h3><ol>${st.q.map(q => `<li>${esc(q)}</li>`).join('')}</ol></section>
+   <section><h3>Fuentes</h3><p>Texto bíblico: ${esc(curVer().name)} (${esc(curVer().lic)}). Bibliografía adicional: pendiente; solo se agregarán obras con datos bibliográficos verificados.</p></section>
+   <div class="row"><button class="pri" id="stNote">Escribir nota sobre este estudio</button><button id="stAsk">Preguntar al asistente</button></div>
+  </div></section>`;
+  $('#stBack').onclick = () => { state.study = null; render(); };
+  $('#stNote').onclick = () => noteEditor(null, {ref:'', text:'Estudio: ' + st.title + '\n\n', tags:['estudio']});
+  $('#stAsk').onclick = () => { state.prefill = `Sobre el estudio «${st.title}»: `; go('asistente'); };
+  bindRefs(V);
+}
+
+/* ---- Notas y marcadores ---- */
+function vNotes(V){
+  const tab = state.ntab, q = norm(state.nq);
+  const notes = Object.entries(S.notes).filter(([, n]) => !q || norm(n.text + ' ' + (n.tags || []).join(' ') + (n.ref ? ' ' + refName(...pv(n.ref)) : '')).includes(q)).sort((a, z) => z[1].u - a[1].u);
+  const bms = Object.entries(S.bookmarks).sort((a, z) => z[1].t - a[1].t);
+  const hls = Object.entries(S.highlights).sort((a, z) => z[1].t - a[1].t);
+  V.innerHTML = `<section class="band"><div class="wrap">
+   <h1>Notas y marcadores</h1>
+   <div class="row"><button class="pri" id="nNew">Nueva nota</button><button id="nExp">Exportar (Markdown)</button><button id="nExpJ">Copia de seguridad (JSON)</button><button id="nImp">Importar copia</button><input type="file" id="nFile" accept=".json,application/json" hidden></div>
+   <div class="tabs" role="tablist">${[['notes','Notas', notes.length],['bookmarks','Marcadores', bms.length],['highlights','Resaltados', hls.length]].map(([k, l, n]) => `<button role="tab" data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-selected="${tab === k}">${l} (${n})</button>`).join('')}</div>
+   ${tab === 'notes' ? `<input id="nQ" type="search" placeholder="Buscar en notas, etiquetas o referencias" value="${esc(state.nq)}" aria-label="Buscar notas" style="margin-bottom:12px"><div class="list" id="nList">${notes.map(([id, n]) => noteItem(id, n)).join('') || '<p class="mute">No hay notas' + (q ? ' que coincidan.' : '. Toca un versículo en la Biblia o crea una nota general.') + '</p>'}</div>` : ''}
+   ${tab === 'bookmarks' ? '<div class="list">' + (bms.map(([id]) => verseItem(id).replace('</div>', `<button class="ghost" data-rm="bookmarks:${id}">Quitar</button></div>`)).join('') || '<p class="mute">Sin marcadores.</p>') + '</div>' : ''}
+   ${tab === 'highlights' ? '<div class="list">' + (hls.map(([id, h]) => verseItem(id).replace('<q>', `<q class="v h${h.color}" style="color:inherit">`).replace('</div>', `<button class="ghost" data-rm="highlights:${id}">Quitar</button></div>`)).join('') || '<p class="mute">Sin resaltados.</p>') + '</div>' : ''}
+  </div></section>`;
+  V.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.ntab = b.dataset.tab; render(); });
+  const nq = $('#nQ'); if(nq) nq.oninput = () => { state.nq = nq.value; const qq = norm(nq.value); $('#nList').innerHTML = Object.entries(S.notes).filter(([, n]) => !qq || norm(n.text + ' ' + (n.tags || []).join(' ') + (n.ref ? ' ' + refName(...pv(n.ref)) : '')).includes(qq)).sort((a, z) => z[1].u - a[1].u).map(([id, n]) => noteItem(id, n)).join('') || '<p class="mute">No hay notas que coincidan.</p>'; bindNoteBtns(V); };
+  $('#nNew').onclick = () => noteEditor(null, {ref:'', text:'', tags:[]});
+  $('#nExp').onclick = () => offerFile('notas-biblioteca-biblica.md', notesMd());
+  $('#nExpJ').onclick = () => offerFile('respaldo-biblioteca-biblica.json', JSON.stringify({app:'Biblioteca Bíblica', fecha:new Date().toLocaleString('es'), notes:S.notes, bookmarks:S.bookmarks, highlights:S.highlights, sermons:S.sermons}, null, 1));
+  $('#nImp').onclick = () => $('#nFile').click();
+  $('#nFile').onchange = e => importBackup(e.target.files[0]);
+  V.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const [k, id] = b.dataset.rm.split(':'); del(k, id); render(); });
+  bindNoteBtns(V); bindRefs(V);
+}
+function bindNoteBtns(V){
+  V.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => noteEditor(b.dataset.edit, S.notes[b.dataset.edit]));
+  V.querySelectorAll('[data-del]').forEach(b => b.onclick = () => confirmBox('¿Borrar esta nota?', () => { del('notes', b.dataset.del); render(); }, 'Borrar'));
+  bindRefs(V);
+}
+function noteEditor(id, n){
+  sheet(`<h3>${id ? 'Editar nota' : 'Nueva nota'}</h3>
+   <label for="eRef">Versículo (opcional)</label><input id="eRef" value="${n.ref ? esc(refName(...pv(n.ref))) : ''}" placeholder="Ej. Hechos 2:38">
+   <label for="eTxt">Nota</label><textarea id="eTxt" rows="8">${esc(n.text)}</textarea>
+   <label for="eTags">Etiquetas</label><input id="eTags" value="${esc((n.tags || []).join(', '))}">
+   <div class="row" style="margin-top:12px"><button class="pri" id="eSave">Guardar</button><button id="shX">Cancelar</button></div>`);
+  $('#eSave').onclick = () => {
+    const rs = $('#eRef').value.trim(); let ref = '';
+    if(rs){ const r = parseRef(rs); if(!r || !r.v){ toast('Referencia no válida: usa Libro capítulo:versículo'); return; } ref = vid(r.b, r.c, r.v); }
+    const tx = $('#eTxt').value.trim(); if(!tx){ toast('La nota está vacía'); return; }
+    put('notes', id || uid(), {ref, text:tx, tags:tagList($('#eTags').value), t:n.t || now(), u:now()}); closeSheet(); toast('Nota guardada'); render();
+  };
+}
+function notesMd(){
+  const L = ['# Notas — Biblioteca Bíblica', '', 'Exportado: ' + new Date().toLocaleString('es'), ''];
+  Object.values(S.notes).sort((a, z) => z.u - a.u).forEach(n => { L.push('## ' + (n.ref ? refName(...pv(n.ref)) : 'Nota general') + ' — ' + fmtDate(n.u)); if(n.ref) L.push('> ' + verseText(n.ref)); L.push('', n.text); if(n.tags && n.tags.length) L.push('', 'Etiquetas: ' + n.tags.join(', ')); L.push(''); });
+  L.push('# Marcadores', ''); Object.keys(S.bookmarks).forEach(id => L.push('- ' + refName(...pv(id)) + ': ' + verseText(id)));
+  return L.join('\n');
+}
+function importBackup(file){
+  if(!file) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    try{
+      const o = JSON.parse(fr.result); let n = 0;
+      KINDS.forEach(k => { if(o[k] && typeof o[k] === 'object') Object.entries(o[k]).forEach(([id, v]) => { if(v && typeof v === 'object' && /^[\w-]{1,80}$/.test(id)){ put(k, id, v); n++; } }); });
+      toast(n + ' elementos importados'); render();
+    }catch(e){ toast('El archivo no es una copia válida'); }
+  };
+  fr.readAsText(file);
+}
+
+/* ---- Predicaciones ---- */
+let sermonT;
+function vSermons(V){
+  const list = Object.entries(S.sermons).sort((a, z) => z[1].u - a[1].u);
+  if(state.sermon && !S.sermons[state.sermon]) state.sermon = null;
+  if(!state.sermon && list.length) state.sermon = list[0][0];
+  const s = state.sermon ? S.sermons[state.sermon] : null;
+  const folders = [...new Set(list.map(([, x]) => x.folder).filter(Boolean))];
+  V.innerHTML = `<section class="band"><div class="wrap">
+   <div class="photo"><img src="img/predicaciones.jpg" alt="Congregación adorando con las manos levantadas"><div><b>Mis predicaciones</b><span>${list.length} guardada${list.length === 1 ? '' : 's'} · bosquejos con plantillas y citas bíblicas</span></div></div>
+   <div class="row" style="margin-bottom:16px"><select id="tpl" style="width:auto" aria-label="Plantilla">${Object.entries(SERMON_TPL).map(([k, t]) => `<option value="${k}">Plantilla ${t.label.toLowerCase()}</option>`).join('')}</select><button class="pri" id="sNew">Nueva predicación</button></div>
+   <div class="ed">
+    <div class="slist"><input id="sFind" type="search" placeholder="Buscar predicaciones" aria-label="Buscar predicaciones" style="margin-bottom:8px">
+     <div id="sItems">${sermonList(list, '')}</div>
+     ${folders.length ? '<p class="mute small">Carpetas: ' + folders.map(esc).join(', ') + '</p>' : ''}</div>
+    <div>${s ? sermonForm(s) : '<div class="card"><h3>Aún no hay predicaciones</h3><p class="mute">Elige una plantilla y crea la primera. Se guarda sola mientras escribes.</p></div>'}</div>
+   </div>
+  </div></section>`;
+  $('#sNew').onclick = () => { const k = $('#tpl').value, id = uid(); put('sermons', id, {title:'Nueva predicación', type:k, base:'', obj:'', intro:'', points:SERMON_TPL[k].points, illus:'', refs:'', concl:'', call:'', tags:[], folder:'', t:now(), u:now()}); state.sermon = id; render(); setTimeout(() => { const t = $('#sTitle'); if(t){ t.focus(); t.select(); } }, 30); };
+  $('#sFind').oninput = e => { $('#sItems').innerHTML = sermonList(list, norm(e.target.value)); bindSItems(); };
+  bindSItems();
+  if(s){
+    const save = () => { const cur = S.sermons[state.sermon]; if(!cur) return; const o = Object.assign({}, cur, {title:$('#sTitle').value || 'Sin título', tags:tagList($('#sTags').value), folder:$('#sFolder').value.trim(), u:now()}); SFIELDS.forEach(([k]) => o[k] = $('#f_' + k).value); put('sermons', state.sermon, o); $('#sSaved').textContent = 'Guardado ' + new Date().toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'}); };
+    V.querySelectorAll('.sf').forEach(el => el.oninput = () => { $('#sSaved').textContent = 'Guardando…'; clearTimeout(sermonT); sermonT = setTimeout(save, 1200); });
+    $('#sSave').onclick = () => { clearTimeout(sermonT); save(); toast('Predicación guardada'); };
+    $('#sDup').onclick = () => { clearTimeout(sermonT); save(); const id = uid(); put('sermons', id, Object.assign({}, S.sermons[state.sermon], {title:S.sermons[state.sermon].title + ' (copia)', t:now(), u:now()})); state.sermon = id; render(); };
+    $('#sDel').onclick = () => confirmBox('¿Borrar esta predicación?', () => { del('sermons', state.sermon); state.sermon = null; render(); }, 'Borrar');
+    $('#sMd').onclick = () => { clearTimeout(sermonT); save(); offerFile(slug(S.sermons[state.sermon].title) + '.md', sermonMd(S.sermons[state.sermon])); };
+    $('#sIns').onclick = () => { const r = parseRef($('#f_base').value); if(!r){ toast('Escribe un texto base válido, ej. Hechos 2:38-39'); return; } const vs = []; for(let v = r.v || 1; v <= (r.v2 || r.v || BIBLE()[r.b-1][r.c-1].length); v++) vs.push(v + ' ' + BIBLE()[r.b-1][r.c-1][v-1]); const ta = $('#f_refs'); ta.value = (ta.value ? ta.value + '\n\n' : '') + refName(r.b, r.c, r.v, r.v2) + ' (' + curVer().abbr + ')\n' + vs.join('\n'); ta.dispatchEvent(new Event('input')); };
+  }
+}
+const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'predicacion';
+function sermonList(list, q){
+  const f = list.filter(([, x]) => !q || norm(x.title + ' ' + (x.tags || []).join(' ') + ' ' + x.base + ' ' + (x.folder || '')).includes(q));
+  return f.map(([id, x]) => `<button data-sid="${id}" class="${id === state.sermon ? 'on' : ''}"><b>${esc(x.title)}</b><br><span class="mute small">${esc(x.base || SERMON_TPL[x.type] && SERMON_TPL[x.type].label || '')} · ${fmtDate(x.u)}</span></button>`).join('') || '<p class="mute small">Sin resultados.</p>';
+}
+function bindSItems(){ document.querySelectorAll('[data-sid]').forEach(b => b.onclick = () => { clearTimeout(sermonT); state.sermon = b.dataset.sid; render(); }); }
+function sermonForm(s){
+  return `<div class="card">
+   <label for="sTitle">Título</label><input id="sTitle" class="sf" value="${esc(s.title)}">
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px">
+    <div><label for="sTags">Etiquetas</label><input id="sTags" class="sf" value="${esc((s.tags || []).join(', '))}" placeholder="santidad, Hechos"></div>
+    <div><label for="sFolder">Carpeta</label><input id="sFolder" class="sf" value="${esc(s.folder || '')}" placeholder="Serie de enero"></div>
+   </div>
+   ${SFIELDS.map(([k, l]) => `<label for="f_${k}">${l}</label>${k === 'base' ? `<div class="row"><input id="f_base" class="sf grow" value="${esc(s.base)}" placeholder="Ej. Hechos 2:36-39"><button id="sIns" type="button">Insertar texto en referencias</button></div>` : `<textarea id="f_${k}" class="sf" rows="${k === 'points' ? 9 : 4}">${esc(s[k] || '')}</textarea>`}`).join('')}
+   <div class="row" style="margin-top:14px"><button class="pri" id="sSave">Guardar</button><button id="sMd">Exportar Markdown</button><button id="sDup">Duplicar</button><button class="ghost" id="sDel">Borrar</button><span class="mute small" id="sSaved">Guardado automático activado</span></div>
+  </div>`;
+}
+function sermonMd(s){
+  return ['# ' + s.title, '', ...SFIELDS.filter(([k]) => s[k]).flatMap(([k, l]) => ['## ' + l.replace(/ \(.*\)/, ''), '', s[k], '']), s.tags && s.tags.length ? 'Etiquetas: ' + s.tags.join(', ') : '', '', '— Biblioteca Bíblica · ' + fmtDate(s.u)].join('\n');
+}
+
+/* ---- Diccionario y Strong ---- */
+let DICT = [], DIDX = {};
+const STR = {G:null, H:null}, STRL = {};
+function dictFind(text){
+  const seen = new Set(), out = [];
+  const ws = norm(text).match(/[a-zñ]+/g) || [];
+  ws.forEach(w => { if(ws.length > 1 && (w === 'a' || w === 'mas')) return; (DIDX[w] || []).forEach(i => { if(!seen.has(i)){ seen.add(i); out.push(DICT[i]); } }); });
+  return out.sort((a, z) => (a.a || 0) - (z.a || 0)).slice(0, 8);
+}
+function exRef(r){ const x = parseRef(r); return x ? `<a href="#" data-ref="${vid(x.b, x.c, x.v)}">${esc(refName(x.b, x.c, x.v))}</a>` : ''; }
+function dictCard(e){
+  return `<div class="item dict"><b class="dw">${esc(e.w)}</b> ${e.a ? '<span class="pill">Palabra antigua de la Reina-Valera</span>' : ''}
+   <p style="margin:6px 0">${esc(e.d)}</p>
+   ${e.o.length ? `<div class="row">${e.o.map(o => `<button class="orig" data-sn="${esc(o.n)}"><span class="lem" lang="${o.n[0] === 'G' ? 'el' : 'he'}">${esc(o.l)}</span> ${esc(o.t)} <span class="mute small">${o.n[0] === 'G' ? 'griego' : 'hebreo'} · Strong ${esc(o.n)}</span></button>`).join('')}</div>` : ''}
+   ${e.x.length ? `<p class="small mute" style="margin:6px 0 0">Ejemplos: ${e.x.map(exRef).join(', ')}</p>` : ''}</div>`;
+}
+function bindStrong(root){ root.querySelectorAll('[data-sn]').forEach(b => b.onclick = e => { e.preventDefault(); closeSheet(); state.dtab = 'strong'; state.sn = b.dataset.sn; go('diccionario'); window.scrollTo(0, 0); }); }
+function ensureStrong(k){
+  if(STR[k]) return Promise.resolve(STR[k]);
+  if(!STRL[k]) STRL[k] = fetch('data/strong-' + (k === 'G' ? 'greek' : 'hebrew') + '.json').then(r => r.json()).then(d => STR[k] = d).catch(() => { delete STRL[k]; return null; });
+  return STRL[k];
+}
+const stripMarks = s => s.normalize('NFD').replace(/[̀-֑ͯ-ׇ]/g, '').toLowerCase();
+async function strongSearch(q){
+  q = q.trim(); if(!q) return [];
+  const m = q.match(/^([gh])?\s*(\d{1,4})$/i);
+  if(m){ const ks = m[1] ? [m[1].toUpperCase()] : ['G', 'H']; const out = []; for(const k of ks){ const d = await ensureStrong(k); if(d && d[k + +m[2]]) out.push(k + +m[2]); } return out; }
+  const [G, H] = await Promise.all([ensureStrong('G'), ensureStrong('H')]);
+  const res = [], qq = stripMarks(q), qn = norm(q);
+  dictFind(q).forEach(e => e.o.forEach(o => res.push(o.n)));
+  const re = new RegExp('(^|[^a-z])' + qn.replace(/[^a-z0-9 ]/g, '') + '($|[^a-z])');
+  for(const [k, D] of [['G', G], ['H', H]]){ if(!D) continue;
+    for(const n in D){ const e = D[n];
+      if(stripMarks(e.l) === qq || norm(e.t).replace(/[^a-z]/g, '') === qn.replace(/[^a-z]/g, '') || re.test(e.k.toLowerCase())) res.push(n);
+      if(res.length > 120) break; } }
+  return [...new Set(res)].slice(0, 80);
+}
+function vDict(V){
+  const tab = state.dtab || 'palabras';
+  V.innerHTML = `<section class="band"><div class="wrap">
+   <h1>Diccionario y Strong</h1>
+   <div class="tabs" role="tablist">${[['palabras','Palabras'],['strong','Strong (griego y hebreo)']].map(([k, l]) => `<button role="tab" data-dt="${k}" class="${tab === k ? 'on' : ''}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>
+   <div id="dBody"></div></div></section>`;
+  V.querySelectorAll('[data-dt]').forEach(b => b.onclick = () => { state.dtab = b.dataset.dt; render(); });
+  if(tab === 'palabras') dictWords($('#dBody')); else strongView($('#dBody'));
+}
+function dictWords(box){
+  box.innerHTML = `<p class="prose mute">${DICT.filter(e => !e.a).length} términos bíblicos con su palabra original en griego o hebreo, y ${DICT.filter(e => e.a).length} palabras antiguas de la Reina-Valera. Las definiciones en español son de esta aplicación; el griego y el hebreo vienen del diccionario de Strong (1890, dominio público).</p>
+   <input id="dQ" type="search" placeholder="Filtrar: gracia, caridad, propiciación…" aria-label="Filtrar palabras" value="${esc(state.dq || '')}" style="margin:10px 0 14px">
+   <div class="list" id="dList"></div>`;
+  const paint = () => { const q = norm(state.dq || ''); const L = DICT.filter(e => !q || norm(e.w + ' ' + e.f.join(' ') + ' ' + e.d).includes(q)).sort((a, z) => (a.a || 0) - (z.a || 0) || a.w.localeCompare(z.w, 'es')); $('#dList').innerHTML = L.map(dictCard).join('') || '<p class="mute">Sin resultados.</p>'; bindStrong($('#dList')); bindRefs($('#dList')); };
+  $('#dQ').oninput = e => { state.dq = e.target.value; paint(); };
+  paint();
+}
+async function strongView(box){
+  if(state.sn && !state.stq) state.stq = state.sn;
+  box.innerHTML = `<p class="prose mute">Diccionario completo de Strong: 5.523 palabras griegas y 8.674 hebreas. Busca por número (G5485, H2580), por palabra en español (gracia), en griego o hebreo, o por transliteración. Las definiciones originales están en inglés; cada entrada se traduce al español automáticamente.</p>
+   <form id="stF" class="row" style="margin:10px 0 16px"><input id="stQ" class="grow" type="search" placeholder="Ej. gracia, G26, H2617, agape" value="${esc(state.stq || '')}" aria-label="Buscar en Strong"><button class="pri">Buscar</button></form>
+   <div class="ed stg"><div id="stList" class="slist"></div><div id="stDet"></div></div>`;
+  const list = async () => {
+    const q = state.stq || '';
+    if(!q){ $('#stList').innerHTML = '<p class="mute small">Escribe una búsqueda.</p>'; return; }
+    $('#stList').innerHTML = '<p class="mute small">Buscando…</p>';
+    const ids = await strongSearch(q); await Promise.all([ensureStrong('G'), ensureStrong('H')]);
+    $('#stList').innerHTML = ids.length ? ids.map(n => { const e = STR[n[0]][n]; return `<button data-sid2="${n}" class="${n === state.sn ? 'on' : ''}"><b lang="${n[0] === 'G' ? 'el' : 'he'}">${esc(e.l)}</b> ${esc(e.t)}<br><span class="mute small">${n} · ${esc(e.k.slice(0, 60))}</span></button>`; }).join('') : '<p class="mute small">Sin resultados.</p>';
+    $('#stList').querySelectorAll('[data-sid2]').forEach(b => b.onclick = () => { state.sn = b.dataset.sid2; $('#stList').querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); strongDetail(); if(innerWidth < 860) $('#stDet').scrollIntoView({block:'start'}); });
+    if(!state.sn && ids.length) { state.sn = ids[0]; strongDetail(); }
+  };
+  $('#stF').onsubmit = e => { e.preventDefault(); state.stq = $('#stQ').value.trim(); state.sn = null; $('#stDet').innerHTML = ''; list(); };
+  list(); if(state.sn) strongDetail();
+}
+const TR = {};
+async function getTranslation(n){
+  if(TR[n]) return TR[n];
+  try{ const v = localStorage.getItem('bb.tr.' + n); if(v) return TR[n] = JSON.parse(v); }catch(e){}
+  try{ const db = await (window.claude && window.claude.use ? window.claude.use('db') : null); if(db){ const sn = await db.doc('strong/' + n).get(); if(sn.exists){ const d = sn.data(); TR[n] = {def:d.def, usos:d.usos, origen:d.origen}; try{ localStorage.setItem('bb.tr.' + n, JSON.stringify(TR[n])); }catch(e){} return TR[n]; } } }catch(e){}
+  return null;
+}
+async function translate(n, e){
+  const sample = await getSample(); if(!sample) throw {code:'not_granted'};
+  const prompt = `Traduce al español esta entrada del diccionario de Strong (1890). Mantén sin cambios las palabras griegas o hebreas, las transliteraciones y los números Strong (G1234, H1234). Traduce con precisión, sin añadir interpretación ni información nueva. Responde solo con JSON: {"def":"definición traducida","usos":"traducción de la lista de traducciones de la KJV, como lista separada por comas","origen":"derivación traducida"}.
+Número: ${n}
+Palabra: ${e.l} (${e.t})
+Definición: ${e.d}
+Traducciones en la KJV: ${e.k}
+Derivación: ${e.r}`;
+  const res = await sample(prompt, {modelTier:'quick'});
+  const m = (res.text || '').match(/\{[\s\S]*\}/); if(!m) throw new Error('sin JSON');
+  const o = JSON.parse(m[0]); const t = {def:String(o.def || ''), usos:String(o.usos || ''), origen:String(o.origen || '')};
+  TR[n] = t; try{ localStorage.setItem('bb.tr.' + n, JSON.stringify(t)); }catch(x){}
+  try{ const db = await window.claude.use('db'); if(db) await db.doc('strong/' + n).set(Object.assign({auto:true, t:now()}, t)); }catch(x){}
+  return t;
+}
+const strongLinks = s => esc(s).replace(/\b([GH])(\d{1,4})\b/g, (m, k, d) => `<a href="#" data-sn="${k}${d}">${m}</a>`);
+async function strongDetail(){
+  const n = state.sn, box = $('#stDet'); if(!n || !box) return;
+  const D = await ensureStrong(n[0]); const e = D && D[n]; if(!e){ box.innerHTML = '<p class="mute">Entrada no encontrada.</p>'; return; }
+  const dw = DICT.filter(x => x.o.some(o => o.n === n));
+  box.innerHTML = `<div class="card">
+   <span class="pill">${n[0] === 'G' ? 'Griego' : 'Hebreo / arameo'} · Strong ${esc(n)}</span>
+   <p class="lemma" lang="${n[0] === 'G' ? 'el' : 'he'}" dir="${n[0] === 'H' ? 'rtl' : 'ltr'}">${esc(e.l)}</p>
+   <p><b>${esc(e.t)}</b>${e.p ? ` <span class="mute">· pronunciación: ${esc(e.p)}</span>` : ''}</p>
+   ${dw.length ? `<p><span class="tag">En el diccionario de la app</span>${dw.map(x => `<b>${esc(x.w)}</b>: ${esc(x.d)}`).join('<br>')}</p>` : ''}
+   <div id="trBox"><h3>Traducción al español</h3><p class="mute">Buscando traducción…</p></div>
+   <details style="margin-top:14px"><summary>Texto original de Strong (inglés)</summary>
+    <p><b>Definición:</b> ${strongLinks(e.d)}</p><p><b>Traducciones en la KJV:</b> ${esc(e.k)}</p>${e.r ? `<p><b>Derivación:</b> ${strongLinks(e.r)}</p>` : ''}</details>
+   <p class="mute small" style="margin-top:12px">Fuente: Strong's Exhaustive Concordance (1890, dominio público), edición JSON de Open Scriptures (CC BY-SA). La traducción al español es automática; ante dudas, consulta el original.</p>
+  </div>`;
+  bindStrong(box);
+  const tb = $('#trBox'), show = t => { if(state.sn !== n || !$('#trBox')) return; tb.innerHTML = `<h3>Traducción al español</h3><span class="tag">Traducción automática</span><p><b>Definición:</b> ${strongLinks(t.def)}</p>${t.usos ? `<p><b>Se traduce como:</b> ${esc(t.usos)}</p>` : ''}${t.origen ? `<p><b>Origen:</b> ${strongLinks(t.origen)}</p>` : ''}`; bindStrong(tb); };
+  const cached = await getTranslation(n); if(cached){ show(cached); return; }
+  if(state.sn !== n) return;
+  const s = await getSample();
+  if(!s){ tb.innerHTML = '<h3>Traducción al español</h3><p class="mute">El traductor funciona al abrir la página con tu sesión de Claude iniciada. Mientras tanto, abre el texto original abajo.</p>'; return; }
+  tb.innerHTML = '<h3>Traducción al español</h3><p class="mute">Traduciendo…</p>';
+  try{ show(await translate(n, e)); }
+  catch(err){ if(state.sn === n) tb.innerHTML = `<h3>Traducción al español</h3><p class="mute">${err && err.code === 'rate_limited' ? 'Se alcanzó el límite de uso; intenta en unos minutos.' : 'No se pudo traducir ahora.'}</p><button id="trRetry">Reintentar</button>`; const rb = $('#trRetry'); if(rb) rb.onclick = strongDetail; }
+}
+
+/* ---- Atlas ---- */
+let PL = [], VPL = {}, MAP = null, PLL = null;
+function loadPlaces(){
+  if(!PLL) PLL = Promise.all([fetch('data/lugares.json').then(r => r.json()), fetch('data/mapa.json').then(r => r.json())]).then(([p, m]) => {
+    PL = p; MAP = m;
+    p.forEach((x, i) => x.r.forEach(v => (VPL[v] = VPL[v] || []).push(i)));
+    return p;
+  }).catch(() => { PLL = null; return null; });
+  return PLL;
+}
+const CONF = ['Incierta: los estudiosos discrepan', 'Probable', 'Segura o muy probable'];
+const px = lon => (lon - MAP.lon0) * MAP.k * MAP.c, py = lat => (MAP.lat0 - lat) * MAP.k;
+const VIEWS = {israel:[33.6, 29.4, 37.2, 33.6], mundo:[-6, 22, 58, 45], pablo:[11, 30, 38, 43], egipto:[29, 26, 40, 34], mesopotamia:[33, 28, 52, 39]};
+let VB = null;
+function viewFor([a, b, c, d]){ return [px(a), py(d), px(c) - px(a), py(b) - py(d)]; }
+function vAtlas(V){
+  V.innerHTML = `<section class="band"><div class="wrap">
+   <div class="photo"><img src="img/jerusalen.jpg" alt="Vista de la ciudad antigua de Jerusalén y sus murallas"><div><b>Atlas bíblico</b><span>Jerusalén, la ciudad santa, centro de la historia bíblica (vista actual)</span></div></div>
+   <div id="atl"><p class="mute">Cargando el mapa…</p></div></div></section>`;
+  loadPlaces().then(p => { if(route !== 'atlas') return; if(!p){ $('#atl').innerHTML = '<p>No se pudo cargar el atlas.</p>'; return; } atlasUI(); });
+}
+function atlasUI(){
+  const box = $('#atl'); if(!box) return;
+  const types = [...new Set(PL.map(p => p.t))].sort((a, z) => a.localeCompare(z, 'es'));
+  box.innerHTML = `<div class="row" style="margin-bottom:10px">${[['israel','Israel'],['egipto','Egipto y Sinaí'],['mesopotamia','Mesopotamia'],['pablo','Viajes de Pablo'],['mundo','Mundo bíblico']].map(([k, l]) => `<button data-vw="${k}">${l}</button>`).join('')}<button id="zIn" aria-label="Acercar">+</button><button id="zOut" aria-label="Alejar">−</button></div>
+   <div class="atlas"><svg id="map" role="img" aria-label="Mapa de lugares bíblicos"><path class="land" d="${MAP.land}"/><path class="lake" d="${MAP.lakes}"/><path class="river" d="${MAP.rivers}"/><g id="pts"></g><g id="lbl"></g></svg>
+    <div class="legend small"><span><i class="dot c2"></i>Ubicación segura o muy probable</span><span><i class="dot c1"></i>Probable</span><span><i class="dot c0"></i>Incierta</span></div></div>
+   <div class="ed" style="margin-top:16px">
+    <div><input id="plQ" type="search" placeholder="Buscar lugar: Belén, Éfeso, Jordán…" aria-label="Buscar lugar" value="${esc(state.plq || '')}">
+     <select id="plT" aria-label="Tipo de lugar" style="margin-top:8px"><option value="">Todos los tipos</option>${types.map(t => `<option ${state.plt === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+     <div id="plList" class="slist" style="margin-top:8px;max-height:420px;overflow:auto"></div></div>
+    <div id="plDet"></div>
+   </div>
+   <p class="mute small" style="margin-top:16px">Datos de ${PL.length.toLocaleString('es')} lugares: OpenBible.info, Bible Geocoding Data (CC BY 4.0), que reúne las identificaciones propuestas en más de 70 obras de referencia. Mapa base: Natural Earth (dominio público). Los nombres en español se tomaron de la RV1909; cuando no se encontró el nombre, se muestra el de la fuente.</p>`;
+  const svg = $('#map');
+  if(!VB) VB = viewFor(VIEWS.israel);
+  const setVB = () => { svg.setAttribute('viewBox', VB.map(n => n.toFixed(1)).join(' ')); drawPts(); };
+  box.querySelectorAll('[data-vw]').forEach(b => b.onclick = () => { VB = viewFor(VIEWS[b.dataset.vw]); setVB(); });
+  const zoom = (f, cx, cy) => { const [x, y, w, h] = VB; cx = cx ?? x + w / 2; cy = cy ?? y + h / 2; const nw = Math.min(Math.max(w * f, 40), MAP.w * 1.2), k = nw / w; VB = [cx - (cx - x) * k, cy - (cy - y) * k, w * k, h * k]; setVB(); };
+  $('#zIn').onclick = () => zoom(0.6); $('#zOut').onclick = () => zoom(1 / 0.6);
+  const toMap = (ev) => { const r = svg.getBoundingClientRect(), [x, y, w, h] = VB, s = Math.max(w / r.width, h / r.height), ox = (r.width * s - w) / 2, oy = (r.height * s - h) / 2; return [x - ox + (ev.clientX - r.left) * s, y - oy + (ev.clientY - r.top) * s, s]; };
+  svg.addEventListener('wheel', e => { e.preventDefault(); const [mx, my] = toMap(e); zoom(e.deltaY > 0 ? 1.2 : 1 / 1.2, mx, my); }, {passive:false});
+  const ptrs = new Map(); let last = null, moved = 0;
+  svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; last = null; });
+  svg.addEventListener('pointermove', e => {
+    if(!ptrs.has(e.pointerId)) return; const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    const r = svg.getBoundingClientRect(), s = Math.max(VB[2] / r.width, VB[3] / r.height);
+    if(ptrs.size === 1){ const dx = e.clientX - prev[0], dy = e.clientY - prev[1]; moved += Math.abs(dx) + Math.abs(dy); VB[0] -= dx * s; VB[1] -= dy * s; svg.setAttribute('viewBox', VB.join(' ')); }
+    else if(ptrs.size === 2){ const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if(last){ const [mx, my] = toMap({clientX:(a[0] + b[0]) / 2, clientY:(a[1] + b[1]) / 2}); zoom(last / d, mx, my); } last = d; moved = 99; }
+  });
+  const up = e => { ptrs.delete(e.pointerId); if(ptrs.size < 2) last = null; if(!ptrs.size) drawPts(); };
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  svg.addEventListener('click', e => { if(moved > 6) return; const c = e.target.closest('[data-p]'); if(c) selectPlace(+c.dataset.p, false); });
+  const paintList = () => {
+    const q = norm(state.plq || ''), t = state.plt || '';
+    const L = PL.map((p, i) => i).filter(i => (!t || PL[i].t === t) && (!q || norm(PL[i].n + ' ' + PL[i].e + ' ' + PL[i].a.map(a => a[3]).join(' ')).includes(q))).slice(0, 150);
+    $('#plList').innerHTML = L.map(i => `<button data-pi="${i}" class="${state.pl === i ? 'on' : ''}"><b>${esc(PL[i].n)}</b><br><span class="mute small">${esc(PL[i].t)} · ${PL[i].r.length} versículo${PL[i].r.length === 1 ? '' : 's'}</span></button>`).join('') || '<p class="mute small">Sin resultados.</p>';
+    $('#plList').querySelectorAll('[data-pi]').forEach(b => b.onclick = () => selectPlace(+b.dataset.pi, true));
+  };
+  $('#plQ').oninput = e => { state.plq = e.target.value; paintList(); drawPts(); };
+  $('#plT').onchange = e => { state.plt = e.target.value; paintList(); drawPts(); };
+  paintList(); setVB();
+  if(state.pl != null) selectPlace(state.pl, true);
+}
+function visiblePlaces(){
+  const q = norm(state.plq || ''), t = state.plt || '';
+  return PL.map((p, i) => i).filter(i => (!t || PL[i].t === t) && (!q || norm(PL[i].n + ' ' + PL[i].e).includes(q)));
+}
+function drawPts(){
+  const g = $('#pts'), lg = $('#lbl'), svg = $('#map'); if(!g || !MAP) return;
+  const [x, y, w, h] = VB, r = svg.getBoundingClientRect(), s = Math.max(w / (r.width || 800), h / (r.height || 500));
+  const inView = visiblePlaces().filter(i => { const a = PL[i].a[0], X = px(a[0]), Y = py(a[1]); return X >= x - w * .05 && X <= x + w * 1.05 && Y >= y - h * .05 && Y <= y + h * 1.05; });
+  g.innerHTML = inView.map(i => { const p = PL[i], a = p.a[0], rad = (2 + Math.min(4, Math.log2(1 + p.r.length) * 0.6)) * s; return `<circle data-p="${i}" class="pt c${p.c}${state.pl === i ? ' sel' : ''}" cx="${px(a[0]).toFixed(1)}" cy="${py(a[1]).toFixed(1)}" r="${rad.toFixed(2)}" style="stroke-width:${(1.4 * s).toFixed(2)}"><title>${esc(p.n)}</title></circle>`; }).join('');
+  // etiquetas sin superponerse
+  const cells = new Set(), fs = 13 * s, out = [];
+  const order = inView.slice().sort((a, z) => (z === state.pl) - (a === state.pl) || PL[z].r.length - PL[a].r.length);
+  for(const i of order){ if(out.length > 45) break; const a = PL[i].a[0], X = px(a[0]), Y = py(a[1]); const k = Math.floor(X / (fs * 7)) + ':' + Math.floor(Y / (fs * 2.2)); if(cells.has(k) && i !== state.pl) continue; cells.add(k); out.push(`<text x="${(X + 6 * s).toFixed(1)}" y="${(Y + 4 * s).toFixed(1)}" style="font-size:${fs.toFixed(2)}px;stroke-width:${(3 * s).toFixed(2)}" class="${i === state.pl ? 'sel' : ''}">${esc(PL[i].n)}</text>`); }
+  lg.innerHTML = out.join('');
+}
+function selectPlace(i, center){
+  state.pl = i; const p = PL[i]; if(!p) return;
+  if(center && VB && MAP){ const a = p.a[0], [, , w, h] = VB; let nw = w, nh = h; if(w > 900){ nw = w * 400 / w; nh = h * 400 / w; } VB = [px(a[0]) - nw / 2, py(a[1]) - nh / 2, nw, nh]; const svg = $('#map'); if(svg) svg.setAttribute('viewBox', VB.join(' ')); }
+  drawPts();
+  document.querySelectorAll('#plList .on').forEach(x => x.classList.remove('on')); const lb = document.querySelector(`#plList [data-pi="${i}"]`); if(lb) lb.classList.add('on');
+  const det = $('#plDet'); if(!det) return;
+  const lim = state.plAll === i ? 400 : 12;
+  det.innerHTML = `<div class="card"><span class="pill">${esc(p.t)}</span> <span class="pill ${p.c === 2 ? 'ok' : p.c === 0 ? 'warn' : ''}">${CONF[p.c]}</span>
+   <h2 style="margin-top:10px">${esc(p.n)}</h2>${norm(p.n) !== norm(p.e) ? `<p class="mute small">Nombre en la fuente: ${esc(p.e)}</p>` : ''}
+   <h3>${p.m > 1 ? 'Identificaciones propuestas' : 'Identificación'}</h3>
+   <ol class="small">${p.a.map(a => `<li>${esc(a[3] || 'Ubicación aproximada')} <span class="mute">· ${a[1].toFixed(3)}° N, ${a[0].toFixed(3)}° E · puntuación ${a[2]}</span></li>`).join('')}</ol>
+   ${p.m > p.a.length ? `<p class="mute small">Y ${p.m - p.a.length} propuesta(s) más con menos apoyo.</p>` : ''}
+   <p class="small mute">La puntuación resume cuántas obras de referencia apoyan la identificación y con qué seguridad; 500 o más indica alta confianza.</p>
+   <h3>Aparece en ${p.r.length} versículo${p.r.length === 1 ? '' : 's'}</h3>
+   <div>${p.r.slice(0, lim).map(v => { const [b, c, vv] = pv(v); return `<div class="res"><a href="#" data-ref="${v}">${esc(refName(b, c, vv))}</a> <span>${esc(verseText(v))}</span></div>`; }).join('')}</div>
+   ${p.r.length > lim ? `<button id="plAll" style="margin-top:8px">Ver los ${p.r.length} versículos</button>` : ''}
+  </div>`;
+  bindRefs(det);
+  const all = $('#plAll'); if(all) all.onclick = () => { state.plAll = i; selectPlace(i, false); };
+  if(innerWidth < 860 && center === true && document.activeElement && document.activeElement.closest && document.activeElement.closest('#plList')) det.scrollIntoView({block:'start'});
+}
+
+/* ---- Cronología ---- */
+let CHR = null;
+function vChron(V){
+  V.innerHTML = `<section class="band"><div class="wrap"><h1>Cronología bíblica</h1><div id="chr"><p class="mute">Cargando…</p></div></div></section>`;
+  (CHR ? Promise.resolve(CHR) : fetch('data/cronologia.json').then(r => r.json()).then(d => CHR = d)).then(d => { if(route === 'cronologia' && d) chronUI(d); }).catch(() => { $('#chr').innerHTML = '<p>No se pudo cargar.</p>'; });
+}
+const yr = y => y < 0 ? -y + ' a.C.' : y + ' d.C.';
+function chronUI(d){
+  const A = -2150, Z = 110, pos = y => ((y - A) / (Z - A) * 100);
+  const ticks = [-2000, -1500, -1000, -500, 1];
+  const per = d.periodos, evs = d.eventos;
+  const inPer = (e, p) => e.y != null && e.y >= p[1] && (e.y < p[2] || (p === per[per.length - 1]));
+  $('#chr').innerHTML = `<p class="prose">Fechas aproximadas. Antes del siglo IX a.C. las fechas dependen de la cronología que se adopte; aquí se usa la llamada <b>cronología temprana</b>, que toma literalmente 1 Reyes 6:1, y en cada caso debatido se indica la alternativa.</p>
+   <div class="tl card">
+    <div class="axis">${ticks.map(t => `<span style="left:${pos(t)}%">${t === 1 ? '1 d.C.' : yr(t)}</span>`).join('')}</div>
+    ${per.map((p, i) => `<button class="pbar" data-pp="${i}" style="margin-left:${pos(p[1])}%;width:${Math.max(pos(p[2]) - pos(p[1]), 1.2)}%" title="${esc(p[0])}"><span>${esc(p[0])}</span></button>`).join('')}
+   </div>
+   <p class="mute small">Escala proporcional desde Abraham hasta el año 100 d.C. Toca un periodo para ir a él.</p>
+   <div class="scroll" style="margin:16px 0"><div class="row" style="flex-wrap:nowrap">${per.map((p, i) => `<a href="#" class="pill" data-pj="${i}" style="flex:none;text-decoration:none">${esc(p[0])}</a>`).join('')}</div></div>
+   <section class="ev-sec"><h2>Antes de la historia datable</h2>${evs.filter(e => e.y == null).map(evHtml).join('')}</section>
+   ${per.map((p, i) => `<section class="ev-sec" id="per${i}"><h2>${esc(p[0])}</h2><p class="mute">${p[1] < 0 ? 'c. ' + yr(p[1]) : yr(p[1])} – ${p[2] < 0 ? yr(p[2]) : yr(p[2])} · ${esc(p[3])}</p>${evs.filter(e => inPer(e, p)).map(evHtml).join('') || '<p class="mute">Sin eventos registrados.</p>'}</section>`).join('')}
+   <p class="mute small" style="margin-top:20px">Cronología compilada para esta aplicación a partir de las referencias bíblicas indicadas y de fechas históricas ampliamente aceptadas (registros asirios, babilónicos, persas y romanos). No sustituye a una obra especializada.</p>`;
+  const jump = i => { const el = document.getElementById('per' + i); if(el) el.scrollIntoView({block:'start'}); };
+  document.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => jump(b.dataset.pp));
+  document.querySelectorAll('[data-pj]').forEach(b => b.onclick = e => { e.preventDefault(); jump(b.dataset.pj); });
+  bindRefs($('#chr'));
+}
+function evHtml(e){
+  return `<div class="ev"><div class="evd">${esc(e.d || 'Sin fecha')}</div><div><b>${esc(e.t)}</b>${e.r.length ? `<div class="small">${e.r.map(exRef).join(' · ')}</div>` : ''}<p class="small mute" style="margin:4px 0 0">${esc(e.n)}</p></div></div>`;
+}
+
+/* ---- Personajes y genealogías ---- */
+let PE = [], VPE = {}, PEL = null;
+function loadPeople(){
+  if(!PEL) PEL = fetch('data/personajes.json').then(r => r.json()).then(d => { PE = d; d.forEach((x, i) => x.r.forEach(v => (VPE[v] = VPE[v] || []).push(i))); return d; }).catch(() => { PEL = null; return null; });
+  return PEL;
+}
+const JESUS = () => PE.findIndex(p => p.k === 'jesus_905');
+function vPeople(V){
+  V.innerHTML = `<section class="band"><div class="wrap"><h1>Personajes y genealogías</h1><div id="peo"><p class="mute">Cargando personajes…</p></div></div></section>`;
+  loadPeople().then(d => { if(route !== 'personajes') return; if(!d){ $('#peo').innerHTML = '<p>No se pudieron cargar los personajes.</p>'; return; } peopleUI(); });
+}
+function peopleUI(){
+  const box = $('#peo');
+  box.innerHTML = `<p class="prose mute">${PE.length.toLocaleString('es')} personas mencionadas en la Biblia, con su familia, su línea genealógica y los versículos donde aparecen.</p>
+   <div class="row" style="margin:10px 0"><button class="pri" id="peJ">Genealogía de Jesús</button><button id="peA">Desde Adán</button><button id="peAb">Abraham</button><button id="peD">David</button></div>
+   <div class="ed">
+    <div><input id="peQ" type="search" placeholder="Buscar: Rut, Pedro, Josías…" aria-label="Buscar personaje" value="${esc(state.peq || '')}">
+     <select id="peF" aria-label="Filtro" style="margin-top:8px"><option value="">Todas las personas</option><option value="j" ${state.pef === 'j' ? 'selected' : ''}>En la genealogía de Jesús</option><option value="f" ${state.pef === 'f' ? 'selected' : ''}>Mujeres</option><option value="m" ${state.pef === 'm' ? 'selected' : ''}>Hombres</option></select>
+     <div id="peList" class="slist" style="margin-top:8px;max-height:520px;overflow:auto"></div></div>
+    <div id="peDet"></div>
+   </div>
+   <p class="mute small" style="margin-top:16px">Datos: Theographic Bible Metadata (CC BY-SA 4.0), con resúmenes del Diccionario Bíblico de Easton (1897, dominio público). Los nombres en español se tomaron de la RV1909; cuando no se encontraron, se muestra el nombre de la fuente.</p>`;
+  const paint = () => {
+    const q = norm(state.peq || ''), f = state.pef || '';
+    const L = PE.map((p, i) => i).filter(i => { const p = PE[i]; if(f === 'j' && !p.j) return false; if((f === 'f' || f === 'm') && p.g !== f) return false; return !q || norm(p.n + ' ' + p.e + ' ' + (p.a || '')).includes(q); }).sort((a, z) => PE[z].r.length - PE[a].r.length).slice(0, 200);
+    $('#peList').innerHTML = L.map(i => `<button data-pi="${i}" class="${state.pe === i ? 'on' : ''}"><b>${esc(PE[i].n)}</b><br><span class="mute small">${PE[i].r.length} versículo${PE[i].r.length === 1 ? '' : 's'}</span></button>`).join('') || '<p class="mute small">Sin resultados.</p>';
+    $('#peList').querySelectorAll('[data-pi]').forEach(b => b.onclick = () => { selectPerson(+b.dataset.pi); if(innerWidth < 860) $('#peDet').scrollIntoView({block:'start'}); });
+  };
+  $('#peQ').oninput = e => { state.peq = e.target.value; paint(); };
+  $('#peF').onchange = e => { state.pef = e.target.value; paint(); };
+  const pick = k => { const i = PE.findIndex(p => p.k === k); if(i >= 0){ selectPerson(i); if(innerWidth < 860) $('#peDet').scrollIntoView({block:'start'}); } };
+  $('#peJ').onclick = () => pick('jesus_905'); $('#peA').onclick = () => { const a = PE.filter(x => x.b === 'Adán').sort((x, z) => z.r.length - x.r.length)[0]; if(a) pick(a.k); };
+  $('#peAb').onclick = () => pick('abraham_58'); $('#peD').onclick = () => pick('david_994');
+  paint();
+  selectPerson(state.pe != null ? state.pe : JESUS());
+}
+function chip(i, extra){ const p = PE[i]; return p ? `<button class="pchip ${p.g}" data-pp="${i}">${esc(p.n)}${extra ? ` <span class="mute small">${esc(extra)}</span>` : ''}</button>` : ''; }
+function selectPerson(i){
+  state.pe = i; const p = PE[i], det = $('#peDet'); if(!p || !det) return;
+  document.querySelectorAll('#peList .on').forEach(x => x.classList.remove('on')); const lb = document.querySelector(`#peList [data-pi="${i}"]`); if(lb) lb.classList.add('on');
+  // ascendencia paterna
+  const up = []; let c = p.f; const seen = new Set([i]); while(c >= 0 && !seen.has(c) && up.length < 120){ seen.add(c); up.push(c); c = PE[c].f; }
+  const showUp = state.peUp === i ? up : up.slice(0, 12);
+  const kids = p.c.slice().sort((a, z) => PE[z].r.length - PE[a].r.length);
+  const lim = state.peAll === i ? 500 : 10;
+  const g = p.g === 'f' ? 'a' : 'o';
+  det.innerHTML = `<div class="card">
+   ${p.j ? '<span class="pill ok">En la genealogía de Jesús</span> ' : ''}${p.t ? p.t.map(t => `<span class="pill">Tribu: ${esc(t)}</span>`).join(' ') : ''}
+   <h2 style="margin-top:10px">${esc(p.n)}</h2>
+   <p class="mute small">Nombre en la fuente: ${esc(p.e)}${p.a ? ' · también llamad' + g + ': ' + esc(p.a.split(',').map(x => x.trim()).join(', ')) : ''} · ${p.r.length} versículo${p.r.length === 1 ? '' : 's'}</p>
+   <div class="fam">
+    ${p.f >= 0 ? `<div><span class="tag">Padre</span>${chip(p.f)}</div>` : ''}
+    ${p.m >= 0 ? `<div><span class="tag">Madre</span>${chip(p.m)}</div>` : ''}
+    ${p.p.length ? `<div><span class="tag">${p.g === 'f' ? 'Esposo' : 'Esposa'}${p.p.length > 1 ? 's' : ''}</span><div class="row">${p.p.map(x => chip(x)).join('')}</div></div>` : ''}
+    ${p.s.length ? `<div><span class="tag">Hermanos</span><div class="row">${p.s.map(x => chip(x)).join('')}</div></div>` : ''}
+    ${kids.length ? `<div><span class="tag">Hijos (${kids.length})</span><div class="row">${kids.map(x => chip(x)).join('')}</div></div>` : ''}
+   </div>
+   ${p.k === 'jesus_905' ? '<p class="note small">José figura como padre legal de Jesús (Mateo 1:16; Lucas 3:23). Mateo sigue la línea de José por Salomón; Lucas da otra línea por Natán, que muchos entienden como la de María (por eso Elí aparece aquí como su padre). Es una interpretación, no un dato explícito del texto.</p>' : ''}
+   ${up.length ? `<h3 style="margin-top:20px">Ascendencia por línea paterna (${up.length} generaciones)</h3>
+    <ol class="tree">${showUp.map((x, n) => `<li>${chip(x)}${n === 0 ? '' : ''}</li>`).join('')}</ol>${up.length > showUp.length ? `<button id="peUpAll">Ver las ${up.length} generaciones</button>` : ''}` : ''}
+   ${kids.length ? `<h3 style="margin-top:20px">Descendencia</h3><ul class="desc">${kids.slice(0, 20).map(k => `<li>${chip(k)}${PE[k].c.length ? `<ul>${PE[k].c.slice(0, 12).map(g2 => `<li>${chip(g2)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>` : ''}
+   <div id="peBio"></div>
+   <h3 style="margin-top:20px">Aparece en ${p.r.length} versículo${p.r.length === 1 ? '' : 's'}</h3>
+   <div>${p.r.slice(0, lim).map(v => { const [b, c2, vv] = pv(v); return `<div class="res"><a href="#" data-ref="${v}">${esc(refName(b, c2, vv))}</a> <span>${esc(verseText(v))}</span></div>`; }).join('')}</div>
+   ${p.r.length > lim ? `<button id="peAllV" style="margin-top:8px">Ver los ${p.r.length} versículos</button>` : ''}
+   <p class="mute small" style="margin-top:14px">Las relaciones familiares vienen de la base de datos citada abajo; algunas son interpretaciones de los estudiosos (por ejemplo, cuando dos genealogías se armonizan). Verifica cada una en los versículos.</p>
+  </div>`;
+  det.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { selectPerson(+b.dataset.pp); det.scrollIntoView({block:'start'}); });
+  bindRefs(det);
+  const ua = $('#peUpAll'); if(ua) ua.onclick = () => { state.peUp = i; selectPerson(i); };
+  const av = $('#peAllV'); if(av) av.onclick = () => { state.peAll = i; selectPerson(i); };
+  personBio(i);
+}
+const cleanEaston = s => s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
+async function personBio(i){
+  const p = PE[i], box = $('#peBio'); if(!box || !p.d) return;
+  const k = p.k, orig = cleanEaston(p.d);
+  const show = t => { if(state.pe !== i || !$('#peBio')) return; box.innerHTML = `<h3 style="margin-top:20px">Resumen</h3><span class="tag">Diccionario de Easton (1897) · traducción automática</span><p>${linkify(t)}</p><details><summary>Texto original (inglés)</summary><p class="small">${esc(orig)}</p></details>`; bindRefs(box); };
+  box.innerHTML = `<h3 style="margin-top:20px">Resumen</h3><p class="mute">Buscando traducción…</p>`;
+  let t = null;
+  try{ t = localStorage.getItem('bb.pt.' + k); }catch(e){}
+  if(!t){ try{ const db = await (window.claude && window.claude.use ? window.claude.use('db') : null); if(db){ const sn = await db.doc('persona/' + k).get(); if(sn.exists) t = sn.data().es; } }catch(e){} }
+  if(t){ show(t); return; }
+  const sample = await getSample();
+  if(state.pe !== i) return;
+  if(!sample){ box.innerHTML = `<h3 style="margin-top:20px">Resumen</h3><span class="tag">Diccionario de Easton (1897), en inglés</span><p class="small">${esc(orig)}</p><p class="mute small">La traducción automática funciona al abrir la página con tu sesión de Claude iniciada.</p>`; return; }
+  box.innerHTML = `<h3 style="margin-top:20px">Resumen</h3><p class="mute">Traduciendo…</p>`;
+  try{
+    const res = await sample(`Traduce al español este artículo del Diccionario Bíblico de Easton (1897) sobre ${p.n}. Traduce con fidelidad, sin añadir ni quitar información. Usa los nombres propios como aparecen en la Biblia Reina-Valera y escribe las referencias bíblicas con el nombre completo del libro en español y el formato «Libro capítulo:versículo» (por ejemplo, Génesis 11:27). Responde solo con la traducción.\n\n${orig}`, {modelTier:'quick'});
+    t = (res.text || '').trim(); if(!t) throw new Error('vacío');
+    try{ localStorage.setItem('bb.pt.' + k, t); }catch(e){}
+    try{ const db = await window.claude.use('db'); if(db) await db.doc('persona/' + k).set({es:t, auto:true, t:now()}); }catch(e){}
+    show(t);
+  }catch(e){ if(state.pe === i) box.innerHTML = `<h3 style="margin-top:20px">Resumen</h3><p class="small">${esc(orig)}</p><p class="mute small">No se pudo traducir ahora.</p>`; }
+}
+
+/* ---- Asistente ---- */
+let sampleNS = undefined;
+async function getSample(){ if(sampleNS !== undefined) return sampleNS; try{ sampleNS = window.claude && window.claude.use ? await window.claude.use('sample') : null; }catch(e){ sampleNS = null; } return sampleNS; }
+const REF_RE = new RegExp('(' + BOOKS.map(([n]) => n.replace(/ /g, '\\s')).sort((a, z) => z.length - a.length).join('|') + ')\\s(\\d{1,3}):(\\d{1,3})(?:-(\\d{1,3}))?', 'g');
+function linkify(text){
+  return esc(text).replace(REF_RE, (m, bk, c, v, v2) => { const r = parseRef(bk + ' ' + c + ':' + v); return r ? `<a href="#" data-ref="${vid(r.b, r.c, r.v)}">${m}</a>` : m; });
+}
+function vAssist(V){
+  V.innerHTML = `<section class="band"><div class="wrap">
+   <h1>Asistente de investigación</h1>
+   <p class="prose mute">Responde en español buscando primero en el texto bíblico cargado (${esc(curVer().abbr)}) y citando referencias que puedes abrir. No es una autoridad espiritual: verifica cada cita en su contexto.</p>
+   <div class="chat" id="chat" aria-live="polite">${state.chat.map(m => `<div class="msg ${m.role === 'user' ? 'u' : 'a'}">${m.role === 'user' ? esc(m.content) : linkify(m.content)}</div>`).join('') || `<div class="card"><b>Ejemplos</b><div class="row" style="margin-top:8px">${['¿Qué enseña Hechos 2:38 en su contexto?','¿Dónde aparece «en el nombre de Jesús» en Hechos?','Explica Colosenses 2:9','¿Qué dice la Biblia sobre la santidad?'].map(x => `<button class="ex">${esc(x)}</button>`).join('')}</div></div>`}</div>
+   <form id="aF" style="margin-top:16px;max-width:820px"><label for="aQ">Tu pregunta</label><textarea id="aQ" rows="3">${esc(state.prefill || '')}</textarea>
+    <div class="row" style="margin-top:8px"><button class="pri" id="aGo">Preguntar</button><button type="button" id="aClr">Nueva conversación</button><span class="mute small" id="aSt"></span></div></form>
+   <p class="mute small" id="aNo" hidden>El asistente no está disponible en esta vista. Funciona cuando abres la página con tu sesión de Claude iniciada.</p>
+  </div></section>`;
+  state.prefill = '';
+  V.querySelectorAll('.ex').forEach(b => b.onclick = () => { $('#aQ').value = b.textContent; ask(); });
+  $('#aF').onsubmit = e => { e.preventDefault(); ask(); };
+  $('#aClr').onclick = () => { state.chat = []; render(); };
+  bindRefs(V);
+  getSample().then(s => { if(!s && route === 'asistente'){ $('#aNo').hidden = false; $('#aGo').disabled = true; } });
+}
+const SYS = `Eres el asistente de investigación de la aplicación «Biblioteca Bíblica». Responde siempre en español.
+Reglas:
+- Usa primero las herramientas buscar_texto y leer_pasaje para encontrar el texto bíblico en la versión cargada. Cita solo versículos que hayas leído con las herramientas, con el formato «Libro capítulo:versículo» y el nombre completo del libro en español (ej. Hechos 2:38, 1 Timoteo 3:16).
+- No inventes citas, autores, obras, páginas, palabras hebreas o griegas, números Strong, fechas ni lugares. Si no encuentras evidencia en el texto, dilo.
+- Distingue con encabezados: Resumen; Pasajes; Contexto; Análisis del texto; Enfoque doctrinal (pentecostal apostólico unicitario: unicidad de Dios, Jesucristo Dios manifestado en carne, arrepentimiento, bautismo en el nombre de Jesucristo, bautismo del Espíritu Santo, dones vigentes, santidad); Otras interpretaciones (cuando sea pertinente, con respeto y claramente identificadas); Límites de esta respuesta.
+- La interpretación doctrinal es interpretación, no texto inspirado. No te presentes como autoridad espiritual ni como revelación.
+- Texto plano, sin Markdown pesado: encabezados en línea propia, listas con guiones.`;
+let busyAsk = false;
+async function ask(){
+  const q = $('#aQ').value.trim(); if(!q || busyAsk) return;
+  const sample = await getSample(); if(!sample){ $('#aNo').hidden = false; return; }
+  busyAsk = true; state.chat.push({role:'user', content:q}); $('#aQ').value = '';
+  const chat = $('#chat'); if(state.chat.length === 1) chat.innerHTML = '';
+  chat.insertAdjacentHTML('beforeend', `<div class="msg u">${esc(q)}</div>`);
+  const out = document.createElement('div'); out.className = 'msg a'; out.textContent = 'Buscando en el texto…'; chat.appendChild(out);
+  $('#aGo').disabled = true; $('#aSt').textContent = 'Consultando…';
+  const msgs = state.chat.map((m, i) => ({role:m.role, content: i === 0 ? SYS + '\n\nPregunta: ' + m.content : m.content}));
+  const tools = [
+   {name:'buscar_texto', description:'Busca una palabra o frase en la versión bíblica cargada. Devuelve hasta 30 versículos y el total real de coincidencias.', inputSchema:{type:'object', properties:{consulta:{type:'string'}, libro:{type:'string', description:'Nombre de libro opcional para limitar'}}, required:['consulta']},
+    execute: ({consulta, libro}) => { const qn = norm(consulta || ''); const bk = libro ? findBook(libro) : 0; const hits = flat(curVer()).filter(r => (!bk || r[0] === bk) && r[4].includes(qn)); return {version:curVer().name, total:hits.length, versiculos:hits.slice(0, 30).map(r => refName(r[0], r[1], r[2]) + ' — ' + r[3])}; }},
+   {name:'leer_pasaje', description:'Lee un pasaje por referencia, por ejemplo "Hechos 2:36-41" o "Juan 1". Máximo 40 versículos.', inputSchema:{type:'object', properties:{referencia:{type:'string'}}, required:['referencia']},
+    execute: ({referencia}) => { const r = parseRef(referencia || ''); if(!r) throw new Error('Referencia no reconocida'); const ch = BIBLE()[r.b-1][r.c-1]; const a = r.v || 1, z = r.v ? r.v2 : ch.length; const vs = []; for(let v = a; v <= Math.min(z, a + 39); v++) vs.push(v + ' ' + ch[v-1]); return {version:curVer().name, referencia:refName(r.b, r.c, r.v, r.v2), texto:vs}; }}
+  ];
+  try{
+    const res = await sample(msgs, {tools, cache:false, onText: ({text}) => { out.textContent = text || 'Pensando…'; }});
+    const text = res.text || '';
+    state.chat.push({role:'assistant', content:text});
+    out.innerHTML = linkify(text) + (res.truncated ? '<p class="mute small">(Respuesta recortada)</p>' : '');
+    bindRefs(out);
+  }catch(e){
+    state.chat.pop();
+    out.textContent = e && e.code === 'rate_limited' ? 'Se alcanzó el límite de uso. Intenta de nuevo en unos minutos.' : e && e.code === 'not_granted' ? 'El asistente no tiene permiso en esta vista.' : 'No se pudo obtener respuesta. Intenta de nuevo.';
+  }
+  busyAsk = false; const g = $('#aGo'); if(g) g.disabled = false; const st = $('#aSt'); if(st) st.textContent = '';
+}
+
+/* ---- Recursos, versiones e importador ---- */
+function vResources(V){
+  const vers = Object.values(VERS);
+  V.innerHTML = `<section class="band"><div class="wrap">
+   <h1>Versiones, fuentes y datos</h1>
+   <h2 style="margin-top:20px">Versiones bíblicas</h2>
+   <div class="scroll"><table class="stack"><thead><tr><th>Versión</th><th>Licencia</th><th>Cobertura</th><th>Estado</th></tr></thead><tbody>
+    ${vers.map(x => { const cov = x.data ? x.data.filter(b => b && b.length).length : 0; return `<tr><td><b>${esc(x.name)}</b> <span class="mute">(${esc(x.abbr)})</span><br><span class="small mute">${esc(x.holder)}${x.src && /^https:\/\//.test(x.src) ? ` · <a href="${esc(x.src)}" target="_blank" rel="noopener">fuente</a>` : ''}</span></td><td>${esc(x.lic)}<br><span class="small mute">${esc(x.perm)}</span></td><td>${x.data ? cov + ' de 66 libros' : '66 libros (se carga al elegirla)'}</td><td>${x.builtin ? '<span class="pill ok">Incluida</span>' : `<span class="pill ok">Importada ${esc(x.date)}</span> <button class="ghost" data-rmv="${esc(x.id)}">Quitar</button>`}</td></tr>`; }).join('')}
+   </tbody></table></div>
+   <div class="note prose" style="margin-top:14px">La app usa solo versiones gratuitas: de dominio público o con licencia abierta. Elige la versión en el lector, o activa «Comparar» para ver la 1909 y la 1865 lado a lado.</div>
+
+   <h2 style="margin-top:34px">Importar otra versión gratuita</h2>
+   <div class="card prose">
+    <p class="small">Solo se aceptan textos de dominio público o con licencia abierta (por ejemplo, CC BY o CC BY-SA). Las versiones con derechos de autor no se pueden importar aquí.</p>
+    <p class="small mute">Formatos JSON aceptados: (1) <code>{"books":[{"chapters":[{"verses":[{"verse":1,"text":"…"}]}]}]}</code>; (2) una lista de 66 libros, cada uno con sus capítulos como listas de textos; (3) una lista de objetos <code>{"book":1,"chapter":1,"verse":1,"text":"…"}</code> con libro del 1 al 66.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:4px 12px">
+     <div><label for="iName">Nombre de la versión</label><input id="iName" placeholder="Ej. Biblia del Oso 1569"></div>
+     <div><label for="iAbbr">Abreviatura</label><input id="iAbbr" placeholder="Ej. RV1569"></div>
+     <div><label for="iHold">Titular de derechos</label><input id="iHold" placeholder="Dominio público"></div>
+     <div><label for="iLic">Licencia</label><input id="iLic" placeholder="Dominio público"></div>
+     <div><label for="iSrc">URL de la fuente</label><input id="iSrc" placeholder="https://…"></div>
+     <div><label for="iPerm">Estado del permiso</label><select id="iPerm"><option value="">Elige…</option><option>Dominio público</option><option>Licencia abierta (CC BY, CC BY-SA u otra libre)</option></select></div>
+    </div>
+    <label for="iFile">Archivo JSON</label><input id="iFile" type="file" accept=".json,application/json">
+    <div id="iRep" style="margin-top:12px"></div>
+    <button class="pri" id="iGo" style="margin-top:10px" disabled>Validar y guardar</button>
+   </div>
+
+   <h2 style="margin-top:34px">Módulos que necesitan una fuente</h2>
+   <p class="prose mute">Estos módulos no se muestran con datos inventados. Se activarán cuando se importe una fuente con procedencia y licencia registradas.</p>
+   <div class="grid">${PENDING.map(([t, d]) => `<div class="card"><h3>${t}</h3><p class="small">${d}</p><span class="pill warn">Pendiente</span></div>`).join('')}</div>
+
+   <h2 style="margin-top:34px">Tus datos y privacidad</h2>
+   <div class="card prose"><p>Tus notas, marcadores, resaltados, predicaciones y progreso de lectura son privados: se guardan en tu cuenta (solo tú puedes verlos) y una copia en este navegador. <span id="pSync" class="mute"></span></p>
+    <div class="row"><button id="pExp">Exportar todos mis datos</button><button class="ghost" id="pDel">Borrar todos mis datos</button></div></div>
+  </div></section>`;
+  $('#pSync').textContent = $('#sync').textContent + '.';
+  V.querySelectorAll('[data-rmv]').forEach(b => b.onclick = () => confirmBox('¿Quitar esta versión de este navegador?', async () => { const id = b.dataset.rmv; try{ await idbDel(id); }catch(e){} delete VERS[id]; delete FLAT[id]; if(S.prof.ver === id) setProf({ver:'rv1909'}, true); if(S.prof.cmp === id) setProf({cmp:''}, true); render(); }, 'Quitar'));
+  $('#pExp').onclick = () => offerFile('mis-datos-biblioteca-biblica.json', JSON.stringify({app:'Biblioteca Bíblica', fecha:new Date().toLocaleString('es'), profile:S.prof, notes:S.notes, bookmarks:S.bookmarks, highlights:S.highlights, sermons:S.sermons}, null, 1));
+  $('#pDel').onclick = () => confirmBox('¿Borrar todas tus notas, marcadores, resaltados, predicaciones y progreso? No se puede deshacer.', () => { KINDS.forEach(k => Object.keys(S[k]).forEach(id => del(k, id))); setProf({read:{}, last:{b:43, c:3}}, true); toast('Datos borrados'); render(); }, 'Borrar todo');
+  let parsed = null;
+  $('#iFile').onchange = e => {
+    const f = e.target.files[0]; if(!f) return; $('#iRep').innerHTML = '<p class="mute">Leyendo ' + esc(f.name) + '…</p>';
+    const fr = new FileReader(); fr.onload = () => { try{ parsed = toBooks(JSON.parse(fr.result)); $('#iRep').innerHTML = validateReport(parsed); $('#iGo').disabled = false; }catch(err){ parsed = null; $('#iGo').disabled = true; $('#iRep').innerHTML = '<p class="note">No se pudo leer: ' + esc(err.message) + '</p>'; } }; fr.readAsText(f);
+  };
+  $('#iGo').onclick = async () => {
+    const meta = {name:$('#iName').value.trim(), abbr:$('#iAbbr').value.trim(), holder:$('#iHold').value.trim(), lic:$('#iLic').value.trim(), src:$('#iSrc').value.trim(), perm:$('#iPerm').value};
+    if(!parsed){ toast('Elige un archivo'); return; }
+    if(!meta.name || !meta.abbr || !meta.holder || !meta.lic || !meta.perm){ toast('Completa nombre, abreviatura, titular, licencia y permiso'); return; }
+    if(meta.src && !/^https:\/\//.test(meta.src)){ toast('La URL debe empezar con https://'); return; }
+    const id = 'v_' + slug(meta.abbr);
+    const o = Object.assign({id, date:new Date().toLocaleDateString('es'), data:parsed}, meta);
+    try{ await idbPut(o); }catch(e){ toast('No se pudo guardar en este navegador'); return; }
+    VERS[id] = o; delete FLAT[id];
+    toast(meta.abbr + ' importada'); render();
+  };
+}
+function toBooks(o){
+  let books = Array.from({length:66}, () => []);
+  const setV = (b, c, v, t) => { if(b < 1 || b > 66 || c < 1 || v < 1 || typeof t !== 'string') return; const bk = books[b-1]; while(bk.length < c) bk.push([]); const ch = bk[c-1]; while(ch.length < v) ch.push(''); ch[v-1] = t.trim(); };
+  if(o && Array.isArray(o.books)) o.books.forEach((bk, bi) => (bk.chapters || []).forEach((ch, ci) => (ch.verses || []).forEach((vs, vi) => setV(bk.book || bk.id || bi + 1, ch.chapter || ci + 1, vs.verse || vi + 1, vs.text))));
+  else if(Array.isArray(o) && o.length && Array.isArray(o[0])) o.forEach((bk, bi) => bk.forEach((ch, ci) => (ch || []).forEach((t, vi) => setV(bi + 1, ci + 1, vi + 1, t))));
+  else if(Array.isArray(o)) o.forEach(r => r && setV(+(r.book || r.book_id || r.libro), +(r.chapter || r.capitulo), +(r.verse || r.versiculo), r.text || r.texto));
+  else throw new Error('formato no reconocido');
+  if(!books.some(b => b.length)) throw new Error('no se encontraron versículos');
+  return books;
+}
+function validateReport(bks){
+  const ref = VERS.rv1909.data, issues = []; let verses = 0, empty = 0;
+  bks.forEach((bk, i) => {
+    if(!bk.length){ issues.push(BOOKS[i][0] + ': falta el libro'); return; }
+    if(bk.length !== ref[i].length) issues.push(`${BOOKS[i][0]}: ${bk.length} capítulos (se esperaban ${ref[i].length})`);
+    bk.forEach((ch, c) => { verses += ch.filter(Boolean).length; empty += ch.filter(t => !t).length; if(!ch.length) issues.push(`${BOOKS[i][0]} ${c+1}: capítulo vacío`); });
+  });
+  const okBooks = bks.filter(b => b.length).length;
+  return `<p><span class="pill ${okBooks === 66 ? 'ok' : 'warn'}">${okBooks} de 66 libros</span> <span class="pill">${verses.toLocaleString('es')} versículos</span> ${empty ? `<span class="pill warn">${empty} huecos</span>` : ''}</p>
+   ${issues.length ? `<details><summary>${issues.length} aviso${issues.length === 1 ? '' : 's'} de cobertura</summary><ul class="small">${issues.slice(0, 80).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '<p class="small">Estructura completa: libros y capítulos coinciden con el canon de 66 libros.</p>'}`;
+}
+
+/* ========== Instalar como app ========== */
+let INST = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const inClaude = () => !!(window.claude && window.claude.use);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INST = e; if(route === 'inicio') render(); });
+window.addEventListener('appinstalled', () => { INST = null; toast('App instalada'); if(route === 'inicio') render(); });
+function installCard(){
+  if(isStandalone() || inClaude()) return '';
+  if(INST) return `<div class="inst">${'<img src="icons/icon-192.png" alt="">'}<div><b>Instala la app</b><span class="mute small">Ábrela desde tu pantalla de inicio, también sin conexión.</span></div><button class="gold" id="instB">Instalar</button></div>`;
+  if(isIOS()) return `<div class="inst"><img src="icons/icon-192.png" alt=""><div><b>Instala la app</b><span class="mute small">En Safari toca <b>Compartir</b> (el cuadro con la flecha) y luego <b>Agregar a pantalla de inicio</b>.</span></div></div>`;
+  return '';
+}
+function bindInstall(V){ const b = V.querySelector('#instB'); if(b) b.onclick = async () => { if(!INST) return; INST.prompt(); try{ await INST.userChoice; }catch(e){} INST = null; render(); }; }
+if('serviceWorker' in navigator && !inClaude() && (location.protocol === 'https:' || location.hostname === 'localhost')){ window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
+
+/* ========== Arranque ========== */
+async function loadBible(){
+  const res = await fetch('data/rv1909.json');
+  const reader = res.body && res.body.getReader ? res.body.getReader() : null;
+  if(!reader) return res.json();
+  const chunks = []; let got = 0;
+  for(;;){ const {done, value} = await reader.read(); if(done) break; chunks.push(value); got += value.length; $('#prog').textContent = 'Cargando la Biblia… ' + Math.min(99, Math.round(got / 39000)) + '%'; }
+  const all = new Uint8Array(got); let o = 0; chunks.forEach(c => { all.set(c, o); o += c.length; });
+  return JSON.parse(new TextDecoder().decode(all));
+}
+(async () => {
+  route = location.hash.slice(1) || 'inicio';
+  paintNav();
+  try{ VERS.rv1909.data = await loadBible(); }
+  catch(e){ $('#prog').textContent = 'No se pudo cargar. Recarga la página.'; return; }
+  try{ const r = await fetch('data/diccionario.json'); DICT = await r.json(); DICT.forEach((e, i) => e.f.forEach(f => (DIDX[f] = DIDX[f] || []).push(i))); }catch(e){}
+  try{ (await idbAll()).forEach(x => { if(x && x.id && x.data) VERS[x.id] = x; }); }catch(e){}
+  for(const id of [S.prof.ver, S.prof.cmp]) if(id && VERS[id] && !VERS[id].data) await ensureVer(id);
+  render();
+  const sp = $('#loading'), done = () => { try{ sessionStorage.setItem('bb.sp', '1'); }catch(e){} sp.classList.add('out'); setTimeout(() => sp.remove(), 450); };
+  let seen = false; try{ seen = !!sessionStorage.getItem('bb.sp'); }catch(e){}
+  if(seen) sp.remove(); else { const g = $('#spGo'); g.disabled = false; g.innerHTML = 'Comenzar ' + ic('abajo', 'rot'); g.onclick = done; g.focus(); }
+  connect();
+  loadPlaces().then(() => { if(route === 'atlas') render(); }).then(loadPeople);
+})();
+}
