@@ -1514,6 +1514,21 @@ async function mhTranslate(card, en, k, btn){
 }
 
 /* ---- Videos ---- */
+const VREC = [
+  ['Owf-0sXnHUk', 'El bautismo: por qué en el nombre de Jesús', 'Enseñanza', 'Harvey Bermúdez', 'Hch 2:38; Hch 8:16; Hch 10:48; Hch 19:5'],
+  ['jTD8M9Dm6Q0', 'El bautismo en el nombre de Jesús', 'Enseñanza', 'Julio César Clavijo Sierra', 'Mt 28:19; Hch 2:38'],
+  ['pqKhfd5K--Y', '«En el nombre del Padre, y del Hijo, y del Espíritu Santo»: unicidad de Dios', 'Enseñanza', '', 'Mt 28:19; Hch 2:38'],
+  ['2nuAWJloHyA', 'Verdadero bautismo: en el nombre de Jesús', 'Enseñanza', '', 'Hch 2:38; Hch 4:12'],
+  ['sWjHPzmjIf4', 'Dios es uno (video corto)', 'Enseñanza', '', 'Dt 6:4; Jn 14:9'],
+  ['V0CBBI-vn-M', 'Dios es uno y uno su nombre', 'Enseñanza', '', 'Zac 14:9; Ef 4:5'],
+  ['YZA8_YBCbjU', 'Jesús es Dios único e indivisible', 'Predicación', 'Prédicas IPUC', 'Col 2:9; 1 Ti 3:16'],
+  ['SMrf34Pu32k', 'Semana de la Unicidad de Dios (4 de 6): el cumplimiento del misterio de la voluntad de Dios', 'Enseñanza', 'IPUC Boyacá Real, Bogotá', 'Ef 1:9-10'],
+  ['muJEIeX5uYw', 'Doctrinas de la Iglesia Pentecostal Unida Internacional', 'Enseñanza', '', ''],
+  ['g6B7TQJu0ts', 'La unidad viene de Dios', 'Predicación', 'Rev. Carlos Perdomo, IPU Los Teques', 'Ef 4:3-6'],
+  ['brYeDwLHjEo', 'La eternidad (parte 1)', 'Predicación', 'Hno. Rodrigo Muñoz, IPUC Fontibón', ''],
+  ['d9k3GYwpRDw', 'Un mensaje del Presidente de la Asamblea Apostólica de la Fe en Cristo Jesús', 'Predicación', 'Asamblea Apostólica', '']
+].map(([yt, title, cat, by, refs], i) => ['rec' + i, {yt, title, cat, by, refs, rec:true}]);
+const vAny = id => S.videos[id] || (VREC.find(([k]) => k === id) || [])[1];
 const VCATS = ['Predicación', 'Estudio bíblico', 'Alabanza', 'Testimonio', 'Enseñanza', 'Otro'];
 function ytId(u){
   u = (u || '').trim(); let m;
@@ -1526,7 +1541,7 @@ function vVideos(V){
   const q = norm(state.vq || ''), cat = state.vcat || '';
   const all = Object.entries(S.videos).sort((a, z) => z[1].t - a[1].t);
   const list = all.filter(([, x]) => (!cat || x.cat === cat) && (!q || norm(x.title + ' ' + (x.note || '') + ' ' + (x.refs || '') + ' ' + (x.by || '')).includes(q)));
-  const cats = VCATS.filter(c => all.some(([, x]) => x.cat === c));
+  const cats = VCATS.filter(c => all.concat(VREC).some(([, x]) => x.cat === c));
   V.innerHTML = `<section class="band"><div class="wrap" style="max-width:900px">
    <h1>Videos</h1>
    <p class="mute">Guarda predicaciones, estudios y alabanzas de YouTube y míralos aquí, con sus versículos y tus apuntes.</p>
@@ -1542,9 +1557,13 @@ function vVideos(V){
      <label for="vNote">Apuntes (opcional)</label><textarea id="vNote" style="min-height:70px" placeholder="Ideas principales, minuto importante…"></textarea>
      <div class="row" style="margin-top:12px"><button class="gold">Guardar video</button><span class="mute small" id="vMsg"></span></div>
    </form>
-   ${all.length ? `<div class="row" style="margin-bottom:12px"><input id="vQ" type="search" class="grow" placeholder="Buscar en mis videos" value="${esc(state.vq || '')}" aria-label="Buscar videos">
-     <div class="seg vcats"><button data-vc="" class="${!cat ? 'on' : ''}">Todos</button>${cats.map(c => `<button data-vc="${esc(c)}" class="${cat === c ? 'on' : ''}">${esc(c)}</button>`).join('')}</div></div>` : ''}
-   <div class="vgrid">${list.map(([id, x]) => videoCard(id, x)).join('') || `<p class="mute">${all.length ? 'Ningún video coincide.' : 'Aún no tienes videos. Pega arriba el enlace de una predicación o estudio de YouTube.'}</p>`}</div>
+   ${`<div class="row" style="margin-bottom:12px"><input id="vQ" type="search" class="grow" placeholder="Buscar videos" value="${esc(state.vq || '')}" aria-label="Buscar videos">
+     <div class="seg vcats"><button data-vc="" class="${!cat ? 'on' : ''}">Todos</button>${cats.map(c => `<button data-vc="${esc(c)}" class="${cat === c ? 'on' : ''}">${esc(c)}</button>`).join('')}</div></div>`}
+   <h2 style="margin:8px 0 10px">Mis videos</h2>
+   <div class="vgrid">${list.map(([id, x]) => videoCard(id, x)).join('') || `<p class="mute">${all.length ? 'Ningún video coincide.' : 'Aún no tienes videos propios. Pega arriba un enlace o guarda uno de los recomendados.'}</p>`}</div>
+   <h2 style="margin:28px 0 4px">Recomendados: predicaciones y enseñanzas apostólicas</h2>
+   <p class="mute small" style="margin:0 0 12px">Selección inicial de YouTube sobre la unicidad de Dios y el bautismo en el nombre de Jesús, elegida por título y canal. Revisa cada video con tu Biblia; puedes guardarlos en tu lista para añadir apuntes.</p>
+   <div class="vgrid">${VREC.filter(([, x]) => (!cat || x.cat === cat) && (!q || norm(x.title + ' ' + x.refs + ' ' + x.by).includes(q))).map(([id, x]) => videoCard(id, x)).join('') || '<p class="mute">Ningún recomendado coincide.</p>'}</div>
    ${inClaude() ? '<p class="mute small" style="margin-top:14px">Dentro de Claude los videos se abren en YouTube. En la app instalada desde GitHub se reproducen aquí mismo.</p>' : ''}
   </div></section>`;
   const url = $('#vUrl');
@@ -1562,9 +1581,10 @@ function vVideos(V){
     toast('Video guardado'); render();
   };
   const vq = $('#vQ'); if(vq) vq.oninput = () => { state.vq = vq.value; const pos = vq.selectionStart; render(); const n = $('#vQ'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } };
+  V.querySelectorAll('[data-vsave]').forEach(b => b.onclick = () => { const x = vAny(b.dataset.vsave); if(!x) return; put('videos', uid(), {yt:x.yt, start:0, title:x.title, cat:x.cat, refs:x.refs, by:x.by, note:'', t:now()}); toast('Guardado en mis videos'); render(); });
   V.querySelectorAll('[data-vc]').forEach(b => b.onclick = () => { state.vcat = b.dataset.vc; render(); });
   V.querySelectorAll('[data-play]').forEach(b => b.onclick = () => {
-    const x = S.videos[b.dataset.play]; if(!x) return;
+    const x = vAny(b.dataset.play); if(!x) return;
     if(inClaude()){ window.open('https://www.youtube.com/watch?v=' + x.yt + (x.start ? '&t=' + x.start + 's' : ''), '_blank', 'noopener'); return; }
     b.outerHTML = `<div class="vplayer"><iframe src="https://www.youtube-nocookie.com/embed/${x.yt}?autoplay=1&rel=0${x.start ? '&start=' + x.start : ''}" title="${esc(x.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
   });
@@ -1578,7 +1598,7 @@ function videoCard(id, x){
     <button class="vthumb" data-play="${id}" aria-label="Reproducir ${esc(x.title)}"><img src="https://i.ytimg.com/vi/${x.yt}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="vplay">${ic('play')}</span></button>
     <div class="vinfo"><span class="pill">${esc(x.cat)}</span><h3>${esc(x.title)}</h3>${x.by ? `<p class="mute small">${esc(x.by)}</p>` : ''}
     ${x.refs ? `<p class="small">${refLinks(x.refs)}</p>` : ''}${x.note ? `<details class="small"><summary>Apuntes</summary><p style="white-space:pre-wrap">${esc(x.note)}</p></details>` : ''}
-    <div class="row" style="margin-top:6px"><a class="ghost small" href="https://www.youtube.com/watch?v=${x.yt}" target="_blank" rel="noopener">Abrir en YouTube</a><button class="ghost" data-vedit="${id}">Editar</button><button class="ghost" data-vdel="${id}">Quitar</button></div></div>
+    <div class="row" style="margin-top:6px"><a class="ghost small" href="https://www.youtube.com/watch?v=${x.yt}" target="_blank" rel="noopener">Abrir en YouTube</a>${x.rec ? (Object.values(S.videos).some(v => v.yt === x.yt) ? '<span class="mute small">En mis videos ✓</span>' : `<button class="ghost" data-vsave="${id}">Guardar en mis videos</button>`) : `<button class="ghost" data-vedit="${id}">Editar</button><button class="ghost" data-vdel="${id}">Quitar</button>`}</div></div>
   </article>`;
 }
 function editVideo(id){
