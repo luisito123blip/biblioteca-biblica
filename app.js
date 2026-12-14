@@ -20,7 +20,7 @@ const BOOKS = [
 const OT = 39;
 const NAV = [
  ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
- ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
+ ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
 ];
 const BOTTOM = [['inicio','Inicio'],['biblia','Biblia'],['buscar','Buscar'],['notas','Notas'],['mas','Más']];
 const ICP = {
@@ -46,6 +46,7 @@ const ICP = {
  ajustes:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
  abajo:'<path d="M6 9l6 6 6-6"/>',
  izq:'<path d="M15 5l-7 7 7 7"/>',
+ videos:'<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M10.5 9.5v5l4.5-2.5z" fill="currentColor"/>',
  comentarios:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
  der:'<path d="M9 5l7 7-7 7"/>',
  play:'<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',
@@ -274,9 +275,9 @@ function flat(ver){
 }
 
 /* ========== Estado personal ========== */
-const KINDS = ['notes', 'bookmarks', 'highlights', 'sermons'];
+const KINDS = ['notes', 'bookmarks', 'highlights', 'sermons', 'videos'];
 const LKEY = 'bb.v1';
-let S = {notes:{}, bookmarks:{}, highlights:{}, sermons:{}, prof:{last:{b:43, c:3}, read:{}, fs:19, ver:'rv1909', cmp:''}};
+let S = {notes:{}, bookmarks:{}, highlights:{}, sermons:{}, videos:{}, prof:{last:{b:43, c:3}, read:{}, fs:19, ver:'rv1909', cmp:''}};
 try{ const raw = localStorage.getItem(LKEY); if(raw){ const o = JSON.parse(raw); KINDS.forEach(k => S[k] = o[k] || {}); S.prof = Object.assign(S.prof, o.prof || {}); } }catch(e){}
 let saveT;
 function saveLocal(){ clearTimeout(saveT); saveT = setTimeout(() => { try{ localStorage.setItem(LKEY, JSON.stringify(S)); }catch(e){} }, 300); }
@@ -401,15 +402,15 @@ function render(){
   paintNav();
   document.body.classList.toggle('rd', route === 'biblia');
   const V = $('#view');
-  const views = {inicio:vHome, biblia:vBible, buscar:vSearch, estudios:vStudies, notas:vNotes, predicaciones:vSermons, asistente:vAssist, recursos:vResources, diccionario:vDict, atlas:vAtlas, cronologia:vChron, personajes:vPeople, comentarios:vComment};
+  const views = {inicio:vHome, biblia:vBible, buscar:vSearch, estudios:vStudies, notas:vNotes, predicaciones:vSermons, asistente:vAssist, recursos:vResources, diccionario:vDict, atlas:vAtlas, cronologia:vChron, personajes:vPeople, comentarios:vComment, videos:vVideos};
   (views[route] || vHome)(V);
 }
 
 /* ---- Inicio ---- */
 const TILES = [
- ['biblia','Biblia','biblia'],['comparar','Comparador de versiones','comparar'],['strong','Strong','strong'],['buscar','Concordancia','buscar'],
+ ['biblia','Biblia','biblia'],['strong','Strong','strong'],['buscar','Concordancia','buscar'],
  ['diccionario','Diccionario bíblico','diccionario'],['atlas','Atlas bíblico','atlas'],['cronologia','Cronología','cronologia'],['personajes','Personajes','personajes'],
- ['estudios','Estudios doctrinales','estudios'],['predicaciones','Predicaciones','predicaciones'],['asistente','Asistente bíblico','asistente'],['comentarios','Comentario bíblico','comentarios']
+ ['estudios','Estudios doctrinales','estudios'],['predicaciones','Predicaciones','predicaciones'],['asistente','Asistente bíblico','asistente'],['comentarios','Comentario bíblico','comentarios'],['videos','Videos','videos']
 ];
 function openTile(k){
   if(k === 'comparar'){ const o = Object.values(VERS).find(x => (x.data || x.file) && x.id !== curVer().id); if(o) setProf({cmp:o.id}, true); state.ropt = true; go('biblia'); return; }
@@ -1510,6 +1511,86 @@ async function mhTranslate(card, en, k, btn){
   card.classList.add('open'); card.querySelector('.mh-more').textContent = 'Mostrar menos';
   let box = card.querySelector('.mh-g'); if(!box){ box = document.createElement('div'); box.className = 'mh-g'; card.appendChild(box); }
   box.innerHTML = `<p class="small mute">Se abrirá Google Traductor con el texto ya traducido${parts.length > 1 ? `, en ${parts.length} partes` : ''}:</p><div class="row">${parts.map((t, i) => `<a class="btnl" target="_blank" rel="noopener" href="https://translate.google.com/?sl=en&tl=es&op=translate&text=${encodeURIComponent(t)}">${parts.length > 1 ? 'Parte ' + (i + 1) : 'Abrir traducción'}</a>`).join('')}</div>`;
+}
+
+/* ---- Videos ---- */
+const VCATS = ['Predicación', 'Estudio bíblico', 'Alabanza', 'Testimonio', 'Enseñanza', 'Otro'];
+function ytId(u){
+  u = (u || '').trim(); let m;
+  if((m = u.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([\w-]{11})/))) return m[1];
+  if(/^[\w-]{11}$/.test(u)) return u;
+  return '';
+}
+function ytStart(u){ const m = (u || '').match(/[?&](?:t|start)=(\d+)(s)?/); return m ? +m[1] : 0; }
+function vVideos(V){
+  const q = norm(state.vq || ''), cat = state.vcat || '';
+  const all = Object.entries(S.videos).sort((a, z) => z[1].t - a[1].t);
+  const list = all.filter(([, x]) => (!cat || x.cat === cat) && (!q || norm(x.title + ' ' + (x.note || '') + ' ' + (x.refs || '') + ' ' + (x.by || '')).includes(q)));
+  const cats = VCATS.filter(c => all.some(([, x]) => x.cat === c));
+  V.innerHTML = `<section class="band"><div class="wrap" style="max-width:900px">
+   <h1>Videos</h1>
+   <p class="mute">Guarda predicaciones, estudios y alabanzas de YouTube y míralos aquí, con sus versículos y tus apuntes.</p>
+   <form id="vAdd" class="card" style="margin:14px 0 18px">
+     <label for="vUrl" style="margin-top:0">Enlace de YouTube</label>
+     <input id="vUrl" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…  o  https://www.youtube.com/watch?v=…">
+     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 12px">
+       <div><label for="vTit">Título</label><input id="vTit" placeholder="Se completa solo si es posible"></div>
+       <div><label for="vCat">Categoría</label><select id="vCat">${VCATS.map(c => `<option>${c}</option>`).join('')}</select></div>
+       <div><label for="vRef">Versículos (opcional)</label><input id="vRef" placeholder="Hch 2:38; Jn 3:5"></div>
+       <div><label for="vBy">Predicador o canal (opcional)</label><input id="vBy"></div>
+     </div>
+     <label for="vNote">Apuntes (opcional)</label><textarea id="vNote" style="min-height:70px" placeholder="Ideas principales, minuto importante…"></textarea>
+     <div class="row" style="margin-top:12px"><button class="gold">Guardar video</button><span class="mute small" id="vMsg"></span></div>
+   </form>
+   ${all.length ? `<div class="row" style="margin-bottom:12px"><input id="vQ" type="search" class="grow" placeholder="Buscar en mis videos" value="${esc(state.vq || '')}" aria-label="Buscar videos">
+     <div class="seg vcats"><button data-vc="" class="${!cat ? 'on' : ''}">Todos</button>${cats.map(c => `<button data-vc="${esc(c)}" class="${cat === c ? 'on' : ''}">${esc(c)}</button>`).join('')}</div></div>` : ''}
+   <div class="vgrid">${list.map(([id, x]) => videoCard(id, x)).join('') || `<p class="mute">${all.length ? 'Ningún video coincide.' : 'Aún no tienes videos. Pega arriba el enlace de una predicación o estudio de YouTube.'}</p>`}</div>
+   ${inClaude() ? '<p class="mute small" style="margin-top:14px">Dentro de Claude los videos se abren en YouTube. En la app instalada desde GitHub se reproducen aquí mismo.</p>' : ''}
+  </div></section>`;
+  const url = $('#vUrl');
+  url.oninput = async () => {
+    const id = ytId(url.value); $('#vMsg').textContent = url.value && !id ? 'Ese enlace no parece de YouTube.' : '';
+    if(id && !$('#vTit').value && !inClaude()){
+      try{ const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)); if(r.ok){ const j = await r.json(); if(!$('#vTit').value) $('#vTit').value = j.title || ''; if(!$('#vBy').value) $('#vBy').value = j.author_name || ''; } }catch(e){}
+    }
+  };
+  $('#vAdd').onsubmit = e => {
+    e.preventDefault(); const raw = url.value.trim(), id = ytId(raw);
+    if(!id){ $('#vMsg').textContent = 'Pega un enlace de YouTube válido.'; url.focus(); return; }
+    if(Object.values(S.videos).some(x => x.yt === id)){ $('#vMsg').textContent = 'Ese video ya está guardado.'; return; }
+    put('videos', uid(), {yt:id, start:ytStart(raw), title:$('#vTit').value.trim().slice(0, 160) || 'Video sin título', cat:$('#vCat').value, refs:$('#vRef').value.trim().slice(0, 200), by:$('#vBy').value.trim().slice(0, 100), note:$('#vNote').value.trim().slice(0, 4000), t:now()});
+    toast('Video guardado'); render();
+  };
+  const vq = $('#vQ'); if(vq) vq.oninput = () => { state.vq = vq.value; const pos = vq.selectionStart; render(); const n = $('#vQ'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } };
+  V.querySelectorAll('[data-vc]').forEach(b => b.onclick = () => { state.vcat = b.dataset.vc; render(); });
+  V.querySelectorAll('[data-play]').forEach(b => b.onclick = () => {
+    const x = S.videos[b.dataset.play]; if(!x) return;
+    if(inClaude()){ window.open('https://www.youtube.com/watch?v=' + x.yt + (x.start ? '&t=' + x.start + 's' : ''), '_blank', 'noopener'); return; }
+    b.outerHTML = `<div class="vplayer"><iframe src="https://www.youtube-nocookie.com/embed/${x.yt}?autoplay=1&rel=0${x.start ? '&start=' + x.start : ''}" title="${esc(x.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
+  });
+  V.querySelectorAll('[data-vdel]').forEach(b => b.onclick = () => confirmBox('¿Quitar este video de tu lista?', () => { del('videos', b.dataset.vdel); render(); }, 'Quitar'));
+  V.querySelectorAll('[data-vedit]').forEach(b => b.onclick = () => editVideo(b.dataset.vedit));
+  bindRefs(V);
+}
+function refLinks(s){ return (s || '').split(/[;,]\s*/).map(r => { const x = parseRef(r); return x ? `<a href="#" class="ref" data-ref="${vid(x.b, x.c, x.v || 1)}">${esc(r.trim())}</a>` : (r.trim() ? esc(r.trim()) : ''); }).filter(Boolean).join(' · '); }
+function videoCard(id, x){
+  return `<article class="vcard card">
+    <button class="vthumb" data-play="${id}" aria-label="Reproducir ${esc(x.title)}"><img src="https://i.ytimg.com/vi/${x.yt}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="vplay">${ic('play')}</span></button>
+    <div class="vinfo"><span class="pill">${esc(x.cat)}</span><h3>${esc(x.title)}</h3>${x.by ? `<p class="mute small">${esc(x.by)}</p>` : ''}
+    ${x.refs ? `<p class="small">${refLinks(x.refs)}</p>` : ''}${x.note ? `<details class="small"><summary>Apuntes</summary><p style="white-space:pre-wrap">${esc(x.note)}</p></details>` : ''}
+    <div class="row" style="margin-top:6px"><a class="ghost small" href="https://www.youtube.com/watch?v=${x.yt}" target="_blank" rel="noopener">Abrir en YouTube</a><button class="ghost" data-vedit="${id}">Editar</button><button class="ghost" data-vdel="${id}">Quitar</button></div></div>
+  </article>`;
+}
+function editVideo(id){
+  const x = S.videos[id]; if(!x) return;
+  sheet(`<h3>Editar video</h3>
+   <label for="eT">Título</label><input id="eT" value="${esc(x.title)}">
+   <label for="eC">Categoría</label><select id="eC">${VCATS.map(c => `<option ${c === x.cat ? 'selected' : ''}>${c}</option>`).join('')}</select>
+   <label for="eR">Versículos</label><input id="eR" value="${esc(x.refs || '')}">
+   <label for="eB">Predicador o canal</label><input id="eB" value="${esc(x.by || '')}">
+   <label for="eN">Apuntes</label><textarea id="eN">${esc(x.note || '')}</textarea>
+   <div class="row" style="margin-top:12px"><button class="pri" id="eS">Guardar</button><button id="shX">Cancelar</button></div>`);
+  $('#eS').onclick = () => { put('videos', id, Object.assign({}, x, {title:$('#eT').value.trim().slice(0, 160) || x.title, cat:$('#eC').value, refs:$('#eR').value.trim().slice(0, 200), by:$('#eB').value.trim().slice(0, 100), note:$('#eN').value.trim().slice(0, 4000)})); closeSheet(); toast('Video actualizado'); render(); };
 }
 
 /* ========== Instalar como app ========== */
