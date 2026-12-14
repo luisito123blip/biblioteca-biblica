@@ -1607,7 +1607,7 @@ function installCard(){
   return '';
 }
 function bindInstall(V){ const b = V.querySelector('#instB'); if(b) b.onclick = async () => { if(!INST) return; INST.prompt(); try{ await INST.userChoice; }catch(e){} INST = null; render(); }; }
-if('serviceWorker' in navigator && !inClaude() && (location.protocol === 'https:' || location.hostname === 'localhost')){ window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
+if('serviceWorker' in navigator && !inClaude() && (location.protocol === 'https:' || location.hostname === 'localhost')){ window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(rg => rg.update()).catch(() => {}); let rl = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if(rl) return; rl = true; location.reload(); }); }); }
 
 /* ========== Arranque ========== */
 async function loadBible(){
