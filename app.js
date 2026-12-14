@@ -1515,18 +1515,30 @@ async function mhTranslate(card, en, k, btn){
 
 /* ---- Videos ---- */
 const VREC = [
-  ['Owf-0sXnHUk', 'El bautismo: por qué en el nombre de Jesús', 'Enseñanza', 'Harvey Bermúdez', 'Hch 2:38; Hch 8:16; Hch 10:48; Hch 19:5'],
-  ['jTD8M9Dm6Q0', 'El bautismo en el nombre de Jesús', 'Enseñanza', 'Julio César Clavijo Sierra', 'Mt 28:19; Hch 2:38'],
-  ['pqKhfd5K--Y', '«En el nombre del Padre, y del Hijo, y del Espíritu Santo»: unicidad de Dios', 'Enseñanza', '', 'Mt 28:19; Hch 2:38'],
-  ['2nuAWJloHyA', 'Verdadero bautismo: en el nombre de Jesús', 'Enseñanza', '', 'Hch 2:38; Hch 4:12'],
-  ['sWjHPzmjIf4', 'Dios es uno (video corto)', 'Enseñanza', '', 'Dt 6:4; Jn 14:9'],
-  ['V0CBBI-vn-M', 'Dios es uno y uno su nombre', 'Enseñanza', '', 'Zac 14:9; Ef 4:5'],
-  ['YZA8_YBCbjU', 'Jesús es Dios único e indivisible', 'Predicación', 'Prédicas IPUC', 'Col 2:9; 1 Ti 3:16'],
-  ['SMrf34Pu32k', 'Semana de la Unicidad de Dios (4 de 6): el cumplimiento del misterio de la voluntad de Dios', 'Enseñanza', 'IPUC Boyacá Real, Bogotá', 'Ef 1:9-10'],
-  ['muJEIeX5uYw', 'Doctrinas de la Iglesia Pentecostal Unida Internacional', 'Enseñanza', '', ''],
-  ['g6B7TQJu0ts', 'La unidad viene de Dios', 'Predicación', 'Rev. Carlos Perdomo, IPU Los Teques', 'Ef 4:3-6'],
-  ['brYeDwLHjEo', 'La eternidad (parte 1)', 'Predicación', 'Hno. Rodrigo Muñoz, IPUC Fontibón', ''],
-  ['d9k3GYwpRDw', 'Un mensaje del Presidente de la Asamblea Apostólica de la Fe en Cristo Jesús', 'Predicación', 'Asamblea Apostólica', '']
+  ['R7pMLtr0bJ0', 'Cómo se construye la vida cristiana', 'Predicación', 'Álvaro Torres', ''],
+  ['czpdqgpfeZA', 'El Espíritu Santo', 'Predicación', 'Álvaro Torres', 'Hch 2:4'],
+  ['dXhaPI_bf4E', 'Uno en la doctrina (Convención IPUC «Somos UNO» 2019)', 'Predicación', 'Álvaro Torres', 'Ef 4:4-6'],
+  ['QO4msyDj57k', 'Toda potestad me es dada (Convención IPUC Cali 2015)', 'Predicación', 'Álvaro Torres', 'Mt 28:18'],
+  ['J9hbaMEW_lY', 'Ser hijos de Dios', 'Predicación', 'Álvaro Torres', 'Jn 1:12'],
+  ['EwM5xqXj0gQ', '¿Cuál es el verdadero evangelio?', 'Predicación', 'Eliseo Duarte', ''],
+  ['6k5wIELoQDs', 'Doctrina del nuevo nacimiento', 'Predicación', 'Eliseo Duarte', 'Jn 3:5'],
+  ['4wkLG7l-wOE', '¿Qué es el Reino de Dios?', 'Predicación', 'Eliseo Duarte', ''],
+  ['mZ7Q6jgoIpc', 'La oración', 'Predicación', 'Eliseo Duarte', ''],
+  ['mzxkw03FbgQ', 'El día del Señor', 'Predicación', 'Eliseo Duarte', ''],
+  ['2pNUDNVVDX8', '¿Quién te dijo que así es Dios?', 'Predicación', 'Wilson Rojas', ''],
+  ['QWyImUUdDQ4', 'Él viene por su iglesia', 'Predicación', 'Wilson Rojas', ''],
+  ['kxEtHFYR-IU', 'Podemos clamar: ¡Abba, Padre!', 'Predicación', 'Wilson Rojas', 'Ro 8:15'],
+  ['fAVnY0ODsG8', 'Cómo sanar tu corazón, perdonar y ser libre (video corto)', 'Predicación', 'Wilson Rojas', ''],
+  ['JRmanR4cKEo', 'Dios te ama y tiene planes para tu vida (video corto)', 'Predicación', 'Wilson Rojas', ''],
+  ['_2cRTWs9ZNM', 'Jesús es el mayor de todos', 'Predicación', 'Jhon Fabio García', ''],
+  ['XTwXk5inj5Y', '¿En dónde está tu confianza?', 'Predicación', 'Jhon Fabio García', ''],
+  ['d4ws3Iw_HKY', 'La segunda venida de Cristo', 'Predicación', 'Jhon Fabio García', ''],
+  ['gBJ1MdUHTGw', 'Un día en tus atrios (2017)', 'Predicación', 'Jhon Fabio García', 'Sal 84:10'],
+  ['t28JOHW9I50', 'La casa abandonada', 'Predicación', 'David Alomía', 'Hag 1:9-11'],
+  ['8BTlEM3WOKo', 'Un llamado solo para los sedientos', 'Predicación', 'David Alomía', ''],
+  ['KmrOksCo1Mw', 'Aviva el fuego del don de Dios', 'Predicación', 'David Alomía', '2 Ti 1:6'],
+  ['YrqgntQ7Mf0', 'Avivamiento apostólico', 'Predicación', 'David Alomía', ''],
+  ['HODgHe3UfsM', 'La santificación', 'Predicación', 'David Alomía', '']
 ].map(([yt, title, cat, by, refs], i) => ['rec' + i, {yt, title, cat, by, refs, rec:true}]);
 const vAny = id => S.videos[id] || (VREC.find(([k]) => k === id) || [])[1];
 const VCATS = ['Predicación', 'Estudio bíblico', 'Alabanza', 'Testimonio', 'Enseñanza', 'Otro'];
@@ -1544,7 +1556,7 @@ function vVideos(V){
   const cats = VCATS.filter(c => all.concat(VREC).some(([, x]) => x.cat === c));
   V.innerHTML = `<section class="band"><div class="wrap" style="max-width:900px">
    <h1>Videos</h1>
-   <p class="mute">Guarda predicaciones, estudios y alabanzas de YouTube y míralos aquí, con sus versículos y tus apuntes. <span class="small">(versión 6)</span></p>
+   <p class="mute">Guarda predicaciones, estudios y alabanzas de YouTube y míralos aquí, con sus versículos y tus apuntes. <span class="small">(versión 7)</span></p>
    <form id="vAdd" class="card" style="margin:14px 0 18px">
      <label for="vUrl" style="margin-top:0">Enlace de YouTube</label>
      <input id="vUrl" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…  o  https://www.youtube.com/watch?v=…">
@@ -1559,9 +1571,10 @@ function vVideos(V){
    </form>
    ${`<div class="row" style="margin-bottom:12px"><input id="vQ" type="search" class="grow" placeholder="Buscar videos" value="${esc(state.vq || '')}" aria-label="Buscar videos">
      <div class="seg vcats"><button data-vc="" class="${!cat ? 'on' : ''}">Todos</button>${cats.map(c => `<button data-vc="${esc(c)}" class="${cat === c ? 'on' : ''}">${esc(c)}</button>`).join('')}</div></div>`}
-   <h2 style="margin:8px 0 4px">Recomendados: predicaciones y enseñanzas apostólicas</h2>
-   <p class="mute small" style="margin:0 0 12px">Selección inicial de YouTube sobre la unicidad de Dios y el bautismo en el nombre de Jesús, elegida por título y canal. Revisa cada video con tu Biblia; puedes guardarlos en tu lista para añadir apuntes.</p>
-   <div class="vgrid">${VREC.filter(([, x]) => (!cat || x.cat === cat) && (!q || norm(x.title + ' ' + x.refs + ' ' + x.by).includes(q))).map(([id, x]) => videoCard(id, x)).join('') || '<p class="mute">Ningún recomendado coincide.</p>'}</div>
+   <h2 style="margin:8px 0 4px">Predicadores recomendados</h2>
+   <p class="mute small" style="margin:0 0 12px">Prédicas de YouTube de Álvaro Torres, Eliseo Duarte, Wilson Rojas, Jhon Fabio García y David Alomía. Elige un predicador; puedes guardar cualquier video en tu lista para añadir apuntes.</p>
+   <div class="seg vcats" style="margin-bottom:12px"><button data-vby="" class="${!state.vby ? 'on' : ''}">Todos</button>${[...new Set(VREC.map(([, x]) => x.by))].map(n => `<button data-vby="${esc(n)}" class="${state.vby === n ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
+   <div class="vgrid">${VREC.filter(([, x]) => (!state.vby || x.by === state.vby) && (!cat || x.cat === cat) && (!q || norm(x.title + ' ' + x.refs + ' ' + x.by).includes(q))).map(([id, x]) => videoCard(id, x)).join('') || '<p class="mute">Ningún recomendado coincide.</p>'}</div>
    <h2 style="margin:28px 0 10px">Mis videos</h2>
    <div class="vgrid">${list.map(([id, x]) => videoCard(id, x)).join('') || `<p class="mute">${all.length ? 'Ningún video coincide.' : 'Aún no tienes videos propios. Pega arriba un enlace o guarda uno de los recomendados.'}</p>`}</div>
    ${inClaude() ? '<p class="mute small" style="margin-top:14px">Dentro de Claude los videos se abren en YouTube. En la app instalada desde GitHub se reproducen aquí mismo.</p>' : ''}
@@ -1582,6 +1595,7 @@ function vVideos(V){
   };
   const vq = $('#vQ'); if(vq) vq.oninput = () => { state.vq = vq.value; const pos = vq.selectionStart; render(); const n = $('#vQ'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } };
   V.querySelectorAll('[data-vsave]').forEach(b => b.onclick = () => { const x = vAny(b.dataset.vsave); if(!x) return; put('videos', uid(), {yt:x.yt, start:0, title:x.title, cat:x.cat, refs:x.refs, by:x.by, note:'', t:now()}); toast('Guardado en mis videos'); render(); });
+  V.querySelectorAll('[data-vby]').forEach(b => b.onclick = () => { state.vby = b.dataset.vby; render(); });
   V.querySelectorAll('[data-vc]').forEach(b => b.onclick = () => { state.vcat = b.dataset.vc; render(); });
   V.querySelectorAll('[data-play]').forEach(b => b.onclick = () => {
     const x = vAny(b.dataset.play); if(!x) return;
