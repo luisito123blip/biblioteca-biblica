@@ -377,3 +377,14 @@ body:has(#vbar) .navf{display:none}
   .nfb #main{padding-bottom:150px}
 }
 @media (min-width:900px){.nfb .navf{bottom:96px}}
+/* comentario */
+.mh{margin-bottom:12px}
+.mh-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.mh-h h3{margin:0}
+.mh-b{font-family:var(--read);font-size:17px;line-height:1.7;max-height:9.5em;overflow:hidden;position:relative;margin-top:8px}
+.mh-b:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3em;background:linear-gradient(transparent,var(--card))}
+.mh.open .mh-b{max-height:none}.mh.open .mh-b:after{display:none}
+.mh-b p{margin:0 0 .8em}
+.mh-b details{margin-top:12px;font-family:var(--sans)}
+.mh-a{margin-top:8px}.mh-a button{display:inline-flex;gap:6px;align-items:center}
+.mh-g{margin-top:10px}
+.btnl{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--gold);text-decoration:none;color:var(--goldt);font-weight:600}

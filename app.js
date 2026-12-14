@@ -20,7 +20,7 @@ const BOOKS = [
 const OT = 39;
 const NAV = [
  ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
- ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
+ ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
 ];
 const BOTTOM = [['inicio','Inicio'],['biblia','Biblia'],['buscar','Buscar'],['notas','Notas'],['mas','Más']];
 const ICP = {
@@ -46,14 +46,13 @@ const ICP = {
  ajustes:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
  abajo:'<path d="M6 9l6 6 6-6"/>',
  izq:'<path d="M15 5l-7 7 7 7"/>',
+ comentarios:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
  der:'<path d="M9 5l7 7-7 7"/>',
  play:'<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',
  cerrar:'<path d="M6 6l12 12M18 6L6 18"/>'
 };
 const ic = (n, cls) => `<svg class="ic ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICP[n] || ''}</svg>`;
-const PENDING = [
- ['Comentarios bíblicos','Comentarios de dominio público o con permiso, con autor, obra, edición y licencia registrados. Las notas propias ya funcionan.'],
-];
+const PENDING = [];
 const DISCLAIMER = 'Los estudios son herramientas de investigación. No sustituyen la lectura contextual de las Escrituras ni el discernimiento responsable de la iglesia.';
 
 const STUDIES = [
@@ -402,7 +401,7 @@ function render(){
   paintNav();
   document.body.classList.toggle('rd', route === 'biblia');
   const V = $('#view');
-  const views = {inicio:vHome, biblia:vBible, buscar:vSearch, estudios:vStudies, notas:vNotes, predicaciones:vSermons, asistente:vAssist, recursos:vResources, diccionario:vDict, atlas:vAtlas, cronologia:vChron, personajes:vPeople};
+  const views = {inicio:vHome, biblia:vBible, buscar:vSearch, estudios:vStudies, notas:vNotes, predicaciones:vSermons, asistente:vAssist, recursos:vResources, diccionario:vDict, atlas:vAtlas, cronologia:vChron, personajes:vPeople, comentarios:vComment};
   (views[route] || vHome)(V);
 }
 
@@ -410,7 +409,7 @@ function render(){
 const TILES = [
  ['biblia','Biblia','biblia'],['comparar','Comparador de versiones','comparar'],['strong','Strong','strong'],['buscar','Concordancia','buscar'],
  ['diccionario','Diccionario bíblico','diccionario'],['atlas','Atlas bíblico','atlas'],['cronologia','Cronología','cronologia'],['personajes','Personajes','personajes'],
- ['estudios','Estudios doctrinales','estudios'],['predicaciones','Predicaciones','predicaciones'],['asistente','Asistente bíblico','asistente'],['notas','Notas y marcadores','notas']
+ ['estudios','Estudios doctrinales','estudios'],['predicaciones','Predicaciones','predicaciones'],['asistente','Asistente bíblico','asistente'],['comentarios','Comentario bíblico','comentarios']
 ];
 function openTile(k){
   if(k === 'comparar'){ const o = Object.values(VERS).find(x => (x.data || x.file) && x.id !== curVer().id); if(o) setProf({cmp:o.id}, true); state.ropt = true; go('biblia'); return; }
@@ -511,6 +510,7 @@ function vBible(V){
      ${cmp ? `<article class="text rtext ${S.prof.lay === 'p' ? 'lay-p' : ''}" style="--fs:${S.prof.fs}px">${(cmp.data[b-1] || [])[c-1] ? chapterHtml(cmp, b, c, cmp.data[b-1][c-1], false) : '<p class="mute">Este capítulo no está en esta versión.</p>'}</article>` : ''}
    </div>
    <div class="chend">
+     <button id="mCom">${ic('comentarios')} Comentario de este capítulo</button>
      <button class="${isRead ? '' : 'gold'}" id="mRead">${isRead ? '✓ Capítulo leído' : 'Marcar capítulo como leído'}</button>
      <p class="mute small">${esc(curVer().name)} · ${esc(curVer().lic)}.${TIT && S.prof.heads !== false ? ' Títulos de sección: Palabra de Dios para ti (CC BY-SA 4.0).' : ''}</p>
    </div>
@@ -536,6 +536,7 @@ function vBible(V){
   }
   const step = d => { let nb = b, nc = c + d; if(nc < 1){ nb = b - 1; if(nb < 1) return; nc = B[nb-1].length; } else if(nc > B[b-1].length){ nb = b + 1; if(nb > 66) return; nc = 1; } ttsStop(); state.sel = null; state.pick = state.vmenu = state.ropt = false; setProf({last:{b:nb, c:nc}}); render(); window.scrollTo(0, 0); };
   $('#prv').onclick = () => step(-1); $('#nxt').onclick = () => step(1);
+  $('#mCom').onclick = () => openComment(b, c, state.sel && state.sel.startsWith(b + '-' + c + '-') ? pv(state.sel)[2] : 0);
   if(b === 1 && c === 1) $('#prv').hidden = true; if(b === 66 && c === B[65].length) $('#nxt').hidden = true;
   $('#mRead').onclick = () => { const r = Object.assign({}, S.prof.read); if(r[b + '-' + c]) delete r[b + '-' + c]; else r[b + '-' + c] = 1; setProf({read:r}, true); toast(r[b + '-' + c] ? 'Capítulo marcado como leído' : 'Marca quitada'); render(); };
   V.querySelectorAll('.text .v[data-id]').forEach(s => s.onclick = () => selectVerse(s.dataset.id));
@@ -676,7 +677,7 @@ function verseMenu(id, focusNote){
   const [b, c, v] = pv(id), t = verseText(id), ref = refName(b, c, v);
   const notes = Object.entries(S.notes).filter(([, n]) => n.ref === id);
   sheet(`<h3>${esc(ref)}</h3><p style="font-family:var(--read)">${esc(t)}</p>
-   <div class="row"><button class="pri" id="mBm">${S.bookmarks[id] ? 'Quitar marcador' : 'Agregar marcador'}</button><button id="mCp">Copiar versículo</button><button id="mAs">Preguntar al asistente</button></div>
+   <div class="row"><button class="pri" id="mBm">${S.bookmarks[id] ? 'Quitar marcador' : 'Agregar marcador'}</button><button id="mCp">Copiar versículo</button><button id="mAs">Preguntar al asistente</button><button id="mCm">Comentario de Matthew Henry</button></div>
    <label>Resaltar</label><div class="row">${[1,2,3].map(k => `<button class="sw" style="background:var(--h${k})" data-h="${k}" aria-label="Color ${k}"></button>`).join('')}<button data-h="0">Quitar</button></div>
    <label for="nTxt">Nueva nota</label><textarea id="nTxt" placeholder="Observación, pregunta, aplicación…"></textarea>
    <label for="nTags">Etiquetas (separadas por coma)</label><input id="nTags" placeholder="doctrina, predicación">
@@ -690,6 +691,7 @@ function verseMenu(id, focusNote){
   bindStrong($('#sheet')); $('#sheet').querySelectorAll('[data-ref]').forEach(a => a.onclick = e => { e.preventDefault(); closeSheet(); const [b2, c2, v2] = pv(a.dataset.ref); openPassage(b2, c2, v2); });
   $('#mBm').onclick = () => { if(S.bookmarks[id]) del('bookmarks', id); else put('bookmarks', id, {ref:id, t:now()}); closeSheet(); render(); };
   $('#mCp').onclick = () => copyText(`«${t}» ${ref} (${curVer().abbr})`);
+  $('#mCm').onclick = () => { closeSheet(); openComment(b, c, v); };
   $('#mAs').onclick = () => { closeSheet(); state.prefill = `Explica ${ref} en su contexto.`; go('asistente'); };
   document.querySelectorAll('#sheet [data-h]').forEach(x => x.onclick = () => { const k = +x.dataset.h; if(k) put('highlights', id, {ref:id, color:k, t:now()}); else del('highlights', id); closeSheet(); render(); });
   if(focusNote) setTimeout(() => { const n = $('#nTxt'); if(n){ n.scrollIntoView({block:'center'}); n.focus(); } }, 50);
@@ -1353,9 +1355,9 @@ function vResources(V){
     <button class="pri" id="iGo" style="margin-top:10px" disabled>Validar y guardar</button>
    </div>
 
-   <h2 style="margin-top:34px">Módulos que necesitan una fuente</h2>
+   ${PENDING.length ? `<h2 style="margin-top:34px">Módulos que necesitan una fuente</h2>
    <p class="prose mute">Estos módulos no se muestran con datos inventados. Se activarán cuando se importe una fuente con procedencia y licencia registradas.</p>
-   <div class="grid">${PENDING.map(([t, d]) => `<div class="card"><h3>${t}</h3><p class="small">${d}</p><span class="pill warn">Pendiente</span></div>`).join('')}</div>
+   <div class="grid">${PENDING.map(([t, d]) => `<div class="card"><h3>${t}</h3><p class="small">${d}</p><span class="pill warn">Pendiente</span></div>`).join('')}</div>` : ''}
 
    <h2 style="margin-top:34px">Tus datos y privacidad</h2>
    <div class="card prose"><p>Tus notas, marcadores, resaltados, predicaciones y progreso de lectura son privados: se guardan en tu cuenta (solo tú puedes verlos) y una copia en este navegador. <span id="pSync" class="mute"></span></p>
@@ -1402,6 +1404,112 @@ function validateReport(bks){
   const okBooks = bks.filter(b => b.length).length;
   return `<p><span class="pill ${okBooks === 66 ? 'ok' : 'warn'}">${okBooks} de 66 libros</span> <span class="pill">${verses.toLocaleString('es')} versículos</span> ${empty ? `<span class="pill warn">${empty} huecos</span>` : ''}</p>
    ${issues.length ? `<details><summary>${issues.length} aviso${issues.length === 1 ? '' : 's'} de cobertura</summary><ul class="small">${issues.slice(0, 80).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '<p class="small">Estructura completa: libros y capítulos coinciden con el canon de 66 libros.</p>'}`;
+}
+
+/* ---- Comentario bíblico (Matthew Henry) ---- */
+const MH = {}, MHL = {};
+function loadMH(b){
+  if(MH[b]) return Promise.resolve(MH[b]);
+  if(!MHL[b]) MHL[b] = fetch('data/mh/' + b + '.json').then(r => { if(!r.ok) throw 0; return r.json(); }).then(d => MH[b] = d).catch(() => { delete MHL[b]; return null; });
+  return MHL[b];
+}
+function openComment(b, c, v){ state.cm = {b, c, v:v || 0}; go('comentarios'); }
+const mhIn = (r, v) => { if(r === 'intro' || !v) return false; const [a, z] = r.split('-').map(Number); return v >= a && v <= (z || a); };
+function vComment(V){
+  const B = BIBLE(), cur = state.cm || (state.cm = {b:S.prof.last.b, c:S.prof.last.c, v:0}), {b, c} = cur;
+  V.innerHTML = `<section class="band"><div class="wrap" style="max-width:820px">
+   <h1>Comentario bíblico</h1>
+   <div class="rbar" style="grid-template-columns:minmax(0,1fr) 5.5em">
+     <select id="cmB" aria-label="Libro">${BOOKS.map(([n], i) => `<option value="${i+1}" ${i+1 === b ? 'selected' : ''}>${n}</option>`).join('')}</select>
+     <select id="cmC" aria-label="Capítulo"><option value="0" ${c === 0 ? 'selected' : ''}>Intro</option>${B[b-1].map((_, i) => `<option value="${i+1}" ${i+1 === c ? 'selected' : ''}>${i+1}</option>`).join('')}</select>
+   </div>
+   <div class="note small" style="margin:14px 0">Matthew Henry (1662–1714), <i>Commentary on the Whole Bible</i>, en inglés original (dominio público, vía Open Christian Data). Es un comentario protestante clásico de tradición trinitaria: en temas como la Deidad o la fórmula bautismal puede diferir de la doctrina apostólica unicitaria. Úsalo como recurso de estudio, siempre a la luz de las Escrituras.</div>
+   <div id="cmOut"><p class="mute">Cargando el comentario…</p></div>
+   <div class="row" style="justify-content:space-between;margin-top:18px"><button id="cmP">← Anterior</button><button id="cmR">Leer ${esc(c ? refName(b, c) : BOOKS[b-1][0])}</button><button id="cmN">Siguiente →</button></div>
+  </div></section>`;
+  $('#cmB').onchange = e => { state.cm = {b:+e.target.value, c:1, v:0}; render(); window.scrollTo(0, 0); };
+  $('#cmC').onchange = e => { state.cm = {b, c:+e.target.value, v:0}; render(); window.scrollTo(0, 0); };
+  const step = d => { let nb = b, nc = c + d; if(nc < 0){ nb = b - 1; if(nb < 1) return; nc = B[nb-1].length; } else if(nc > B[b-1].length){ nb = b + 1; if(nb > 66) return; nc = 0; } state.cm = {b:nb, c:nc, v:0}; render(); window.scrollTo(0, 0); };
+  $('#cmP').onclick = () => step(-1); $('#cmN').onclick = () => step(1);
+  $('#cmR').onclick = () => openPassage(b, Math.max(1, c), cur.v || undefined);
+  loadMH(b).then(d => {
+    const out = $('#cmOut'); if(!out || state.cm !== cur) return;
+    if(!d){ out.innerHTML = `<p class="mute">${b === 22 ? 'La fuente digital libre de Matthew Henry no incluye Cantares.' : 'No se pudo cargar el comentario de este libro.'}</p>`; return; }
+    const rows = d.filter(r => r[0] === c);
+    if(!rows.length){ out.innerHTML = '<p class="mute">Matthew Henry no tiene comentario separado para este capítulo.</p>'; return; }
+    out.innerHTML = rows.map((r, i) => {
+      const k = `${b}.${c}.${r[1]}`, open = mhIn(r[1], cur.v) || (rows.length === 1);
+      const title = r[1] === 'intro' ? (c ? 'Introducción al capítulo' : 'Introducción al libro') : `${refName(b, c)}:${r[1]}`;
+      return `<article class="card mh ${open ? 'open' : ''}" data-k="${esc(k)}" data-i="${i}" id="mh${i}">
+        <div class="mh-h"><h3>${esc(title)}</h3><span class="mute small">${Math.round(r[2].split(/\s+/).length / 200) || 1} min</span></div>
+        <div class="mh-b">${mhParas(r[2], k)}</div>
+        <div class="row mh-a"><button class="mh-more">${open ? 'Mostrar menos' : 'Leer todo'}</button><button class="gold mh-tr">${ic('comentarios')} Traducir al español</button></div>
+      </article>`;
+    }).join('');
+    out.querySelectorAll('.mh').forEach(card => {
+      const r = rows[+card.dataset.i];
+      card.querySelector('.mh-more').onclick = e => { card.classList.toggle('open'); e.target.textContent = card.classList.contains('open') ? 'Mostrar menos' : 'Leer todo'; };
+      card.querySelector('.mh-tr').onclick = e => mhTranslate(card, r[2], card.dataset.k, e.currentTarget);
+      const cached = mhCached(card.dataset.k); if(cached) mhShow(card, r[2], cached);
+    });
+    const tgt = out.querySelector('.mh.open[data-i]:not([data-i="0"])') || null;
+    if(cur.v && tgt) setTimeout(() => tgt.scrollIntoView({block:'start', behavior:'smooth'}), 60);
+  });
+}
+const mhSplit = t => t.split('\n').map(x => x.trim()).filter(Boolean);
+function mhParas(t){ return mhSplit(t).map(p => `<p>${esc(p)}</p>`).join(''); }
+function mhCached(k){ try{ const x = localStorage.getItem('bb.mh.' + k); return x ? JSON.parse(x) : null; }catch(e){ return null; } }
+function mhShow(card, en, es){
+  card.querySelector('.mh-b').innerHTML = es.map(p => `<p>${esc(p)}</p>`).join('') + `<details class="small"><summary>Texto original (inglés)</summary>${mhParas(en)}</details>`;
+  const b = card.querySelector('.mh-tr'); b.textContent = 'Traducido (automático)'; b.disabled = true; b.classList.remove('gold');
+  card.classList.add('open'); card.querySelector('.mh-more').textContent = 'Mostrar menos';
+}
+async function mhTranslate(card, en, k, btn){
+  const ps = mhSplit(en);
+  // 1) dentro de Claude: traducción con Claude, guardada para todos
+  if(inClaude()){
+    try{ const db = await window.claude.use('db'); const sn = db && await db.doc('comentario/' + k.replace(/\./g, '_')).get(); if(sn && sn.exists){ const es = sn.data().es; try{ localStorage.setItem('bb.mh.' + k, JSON.stringify(es)); }catch(e){} mhShow(card, en, es); return; } }catch(e){}
+    const sample = await getSample();
+    if(sample){
+      btn.disabled = true; const es = []; let batch = [], size = 0;
+      const flush = async () => {
+        if(!batch.length) return;
+        btn.textContent = `Traduciendo… ${Math.round(es.length / ps.length * 100)}%`;
+        const res = await sample(`Traduce al español estos párrafos del comentario bíblico de Matthew Henry (1708). Traduce con fidelidad, en español claro y respetuoso, sin añadir ni quitar nada. Escribe las referencias bíblicas con el nombre del libro en español (por ejemplo, Romanos 8:1). Responde solo con un arreglo JSON de ${batch.length} cadenas, una por párrafo, en el mismo orden.\n\n${JSON.stringify(batch)}`, {modelTier:'quick'});
+        const m = (res.text || '').match(/\[[\s\S]*\]/); const arr = m ? JSON.parse(m[0]) : null;
+        if(!Array.isArray(arr) || arr.length !== batch.length) throw new Error('formato');
+        es.push(...arr.map(String)); batch = []; size = 0;
+      };
+      try{
+        for(const p of ps){ if(size + p.length > 5000) await flush(); batch.push(p); size += p.length; }
+        await flush();
+        try{ localStorage.setItem('bb.mh.' + k, JSON.stringify(es)); }catch(e){}
+        try{ const db = await window.claude.use('db'); if(db) await db.doc('comentario/' + k.replace(/\./g, '_')).set({es, auto:true, t:now()}); }catch(e){}
+        mhShow(card, en, es); return;
+      }catch(e){ btn.disabled = false; btn.textContent = 'Reintentar traducción'; toast('No se pudo traducir ahora'); return; }
+    }
+  }
+  // 2) traductor del navegador (Chrome, en el dispositivo)
+  if('Translator' in self){
+    try{
+      const av = await Translator.availability({sourceLanguage:'en', targetLanguage:'es'});
+      if(av !== 'unavailable'){
+        btn.disabled = true; btn.textContent = av === 'available' ? 'Traduciendo…' : 'Preparando traductor…';
+        const lim = (pr, ms) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no(new Error('tiempo')), ms))]);
+        const tr = await lim(Translator.create({sourceLanguage:'en', targetLanguage:'es'}), 25000);
+        const es = []; for(const p of ps){ es.push(await lim(tr.translate(p), 20000)); btn.textContent = `Traduciendo… ${Math.round(es.length / ps.length * 100)}%`; }
+        try{ localStorage.setItem('bb.mh.' + k, JSON.stringify(es)); }catch(e){}
+        mhShow(card, en, es); return;
+      }
+    }catch(e){ btn.disabled = false; btn.textContent = 'Traducir al español'; }
+  }
+  // 3) Google Traductor, por partes
+  const parts = []; let cur = '';
+  for(const p of ps){ if(cur && (cur.length + p.length) > 4200){ parts.push(cur); cur = ''; } cur += (cur ? '\n\n' : '') + p; }
+  if(cur) parts.push(cur);
+  card.classList.add('open'); card.querySelector('.mh-more').textContent = 'Mostrar menos';
+  let box = card.querySelector('.mh-g'); if(!box){ box = document.createElement('div'); box.className = 'mh-g'; card.appendChild(box); }
+  box.innerHTML = `<p class="small mute">Se abrirá Google Traductor con el texto ya traducido${parts.length > 1 ? `, en ${parts.length} partes` : ''}:</p><div class="row">${parts.map((t, i) => `<a class="btnl" target="_blank" rel="noopener" href="https://translate.google.com/?sl=en&tl=es&op=translate&text=${encodeURIComponent(t)}">${parts.length > 1 ? 'Parte ' + (i + 1) : 'Abrir traducción'}</a>`).join('')}</div>`;
 }
 
 /* ========== Instalar como app ========== */

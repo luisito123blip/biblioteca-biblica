@@ -10,3 +10,4 @@ Aplicación de estudio de la Biblia en español: lector con títulos de sección
 - Diccionario Strong: Open Scriptures (CC BY-SA).
 - Lugares: OpenBible.info (CC BY 4.0). Mapa base: Natural Earth (dominio público).
 - Personajes: Theographic Bible Metadata (CC BY-SA 4.0); resúmenes del Diccionario de Easton (dominio público).
+- Comentario: Matthew Henry, *Commentary on the Whole Bible* (dominio público), vía Open Christian Data (CC0).
