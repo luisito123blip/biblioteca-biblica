@@ -18,7 +18,7 @@ const BOOKS = [
  ['Judas','jud'],['Apocalipsis','ap apoc']
 ];
 const OT = 39;
-const APPV = 17;
+const APPV = 18;
 const NAV = [
  ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
  ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['introducciones','Introducción a los libros'],['nombres','Significado de los nombres'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
@@ -576,17 +576,53 @@ function noteItem(id, n, short){
 function bindRefs(V){ V.querySelectorAll('[data-ref]').forEach(a => a.onclick = e => { e.preventDefault(); const [b, c, v] = pv(a.dataset.ref); openPassage(b, c, v); }); }
 
 /* ---- Biblia ---- */
-let TIT = null;
+let TIT = null, WJ = null;
+function loadWJ(){ if(WJ) return Promise.resolve(WJ); return fetch('data/rojo.json').then(r => r.json()).then(d => WJ = d).catch(() => null); }
+/* Palabras de Jesús en rojo: data/rojo.json se generó del World English Bible (dominio público), que marca sus palabras.
+   1 = versículo entero; si no, [patrón, ...rangos en % del versículo en inglés] para ubicarlas en el texto español. */
+const SPV = /(^|[^\p{L}])(d[ií]j|d[ií]c|dec|respond|pregunt|clam|exclam|contest|habl|grit|repli|mand|reprend|amonest|or[oó]\b|ense[ñn])/iu;
+function redRanges(t, w){
+  if(!w) return [];
+  if(w === 1) return [[0, t.length]];
+  const p = w[0], fr = w.slice(1), L = t.length;
+  const bd = [0, L]; for(let i = 0; i < L; i++) if(/[:.?!;]/.test(t[i])){ let j = i + 1; while(j < L && t[j] === ' ') j++; bd.push(i + 1, j); }
+  const snap = f => { const x = f * L / 100; return bd.reduce((m, b) => Math.abs(b - x) < Math.abs(m - x) ? b : m, 0); };
+  const sc = []; let cl = 0;
+  for(let i = 0; i < L; i++){ if(/[,;.?!]/.test(t[i])) cl = i + 1; else if(t[i] === ':'){ if(SPV.test(t.slice(cl, i))) sc.push(i); cl = i + 1; } }
+  const core = p.replace(/n$/, ''), tailN = core.length < p.length, need = core.length - 1;
+  const lastJ = core[core.length - 1] === 'J';
+  const trim = (a, z) => { const s = t.slice(a, z), k = Math.max(s.lastIndexOf('.'), s.lastIndexOf('?'), s.lastIndexOf('!'), s.lastIndexOf(';')); return k > 0 && /\p{L}/u.test(s.slice(k + 1)) ? a + k + 1 : z; };
+  const out = [];
+  if(sc.length === need || (sc.length > need && lastJ && core.indexOf('N', core.indexOf('J')) < 0)){
+    for(let i = 0; i < core.length; i++){
+      if(core[i] !== 'J') continue;
+      let a = i === 0 ? 0 : sc[i-1] + 1, z = i === core.length - 1 ? L : sc[i];
+      if(i < core.length - 1) z = trim(a, z);
+      else if(tailN){ const e = snap(fr[fr.length - 1][1]); if(e > a + 1) z = Math.min(z, e); }
+      out.push([a, z]);
+    }
+  } else {
+    fr.forEach(([s, e]) => { const a = snap(s), z = snap(e); if(z > a) out.push([a, z]); });
+  }
+  return out.map(([a, z]) => { while(a < z && t[a] === ' ') a++; while(z > a && t[z-1] === ' ') z--; return [a, z]; }).filter(([a, z]) => z > a);
+}
+function vtxt(b, c, v, t){
+  const w = S.prof.red !== false && WJ && b >= 40 && WJ[b + '-' + c + '-' + v];
+  if(!w) return esc(t);
+  let o = '', p = 0; redRanges(t, w).forEach(([a, z]) => { o += esc(t.slice(p, a)) + '<span class="wj">' + esc(t.slice(a, z)) + '</span>'; p = z; });
+  return o + esc(t.slice(p));
+}
 function loadTitles(){ if(TIT) return Promise.resolve(TIT); return fetch('data/titulos.json').then(r => r.json()).then(d => TIT = d).catch(() => null); }
 function headsFor(b, c){ const h = TIT && TIT.h[b + '-' + c]; if(!h) return {}; const m = {}, rv = curVer().id !== 'pddpt'; h.forEach(([v, t]) => { (m[v] = m[v] || []).push(rv ? t.replace(/YAVÉ/g, 'Jehová') : t); }); return m; }
 function chapterHtml(ver, b, c, data, sel){
   const hs = S.prof.heads === false ? {} : headsFor(b, c), par = S.prof.lay === 'p';
-  const vs = data.map((t, i) => (hs[i+1] ? hs[i+1].map(h => `${par ? '</p>' : ''}<h3 class="sh">${esc(h)}</h3>${par ? '<p class="par">' : ''}`).join('') : '') + (sel ? verseSpan(b, c, i+1, t) : `<span class="v"><sup>${i+1}</sup>${esc(t)}</span>`)).join(' ');
+  const vs = data.map((t, i) => (hs[i+1] ? hs[i+1].map(h => `${par ? '</p>' : ''}<h3 class="sh">${esc(h)}</h3>${par ? '<p class="par">' : ''}`).join('') : '') + (sel ? verseSpan(b, c, i+1, t) : `<span class="v"><sup>${i+1}</sup>${vtxt(b, c, i+1, t)}</span>`)).join(' ');
   return `<header class="chtop">${c === 1 && TIT ? `<p class="btitle">${esc(TIT.t[b-1])}</p>` : ''}<h1 class="chname">${esc(refName(b, c))}</h1>${ver ? `<span class="chver">${esc(ver.name)}</span>` : ''}${c === 1 && sel ? `<button class="btnl introb" data-intro="${b}">${ic('intro')} Introducción a ${esc(BOOKS[b-1][0])}</button>` : ''}</header>${par ? `<p class="par">${vs}</p>` : vs}`;
 }
 function vBible(V){
   const B = BIBLE(); let {b, c} = S.prof.last; if(!B[b-1] || !B[b-1][c-1]){ b = 43; c = 1; }
   if(!TIT){ loadTitles().then(() => { if(route === 'biblia') render(); }); }
+  if(!WJ && b >= 40 && S.prof.red !== false){ loadWJ().then(d => { if(d && route === 'biblia') render(); }); }
   const vers = Object.values(VERS).filter(x => x.data || x.file);
   const cmp = S.prof.cmp && VERS[S.prof.cmp] && VERS[S.prof.cmp].data && S.prof.cmp !== curVer().id ? VERS[S.prof.cmp] : null;
   const isRead = !!S.prof.read[b + '-' + c];
@@ -615,6 +651,7 @@ function vBible(V){
      <div class="row"><span class="olab">Versículos</span><div class="seg"><button data-lay="v" class="${S.prof.lay !== 'p' ? 'on' : ''}">Separados</button><button data-lay="p" class="${S.prof.lay === 'p' ? 'on' : ''}">En párrafo</button></div></div>
      <div class="row"><span class="olab">Tipo de letra</span><div class="seg"><button data-ff="" class="${!S.prof.ff ? 'on' : ''}" style="font-family:var(--read)">Clásica</button><button data-ff="s" class="${S.prof.ff === 's' ? 'on' : ''}" style="font-family:var(--sans)">Moderna</button><button data-ff="g" class="${S.prof.ff === 'g' ? 'on' : ''}" style="font-family:Georgia,serif">Georgia</button></div></div>
      <div class="row"><span class="olab">Títulos</span><div class="seg"><button data-hd="1" class="${S.prof.heads !== false ? 'on' : ''}">Mostrar</button><button data-hd="0" class="${S.prof.heads === false ? 'on' : ''}">Ocultar</button></div></div>
+     <div class="row"><span class="olab">Palabras de Jesús</span><div class="seg"><button data-wj="1" class="${S.prof.red !== false ? 'on' : ''}"><span class="wj">En rojo</span></button><button data-wj="0" class="${S.prof.red === false ? 'on' : ''}">Normal</button></div></div>
    </div>` : ''}
   </div>
   <section class="band rband"><div class="wrap">
@@ -647,6 +684,7 @@ function vBible(V){
     $('#thT').onclick = () => { setTheme(theme === 'light' ? 'dark' : 'light'); render(); };
     V.querySelectorAll('[data-lay]').forEach(x => x.onclick = () => { setProf({lay:x.dataset.lay}); render(); });
     V.querySelectorAll('[data-ff]').forEach(x => x.onclick = () => { setProf({ff:x.dataset.ff}); render(); });
+    V.querySelectorAll('[data-wj]').forEach(x => x.onclick = () => { setProf({red:x.dataset.wj === '1'}); render(); });
     V.querySelectorAll('[data-hd]').forEach(x => x.onclick = () => { setProf({heads:x.dataset.hd === '1'}); render(); });
   }
   const step = d => { let nb = b, nc = c + d; if(nc < 1){ nb = b - 1; if(nb < 1) return; nc = B[nb-1].length; } else if(nc > B[b-1].length){ nb = b + 1; if(nb > 66) return; nc = 1; } ttsStop(); state.sel = null; state.pick = state.vmenu = state.ropt = false; setProf({last:{b:nb, c:nc}}); render(); window.scrollTo(0, 0); };
@@ -784,7 +822,7 @@ function booksIndex(){
 }
 function verseSpan(b, c, v, t){
   const id = vid(b, c, v), h = S.highlights[id], bm = S.bookmarks[id], nt = Object.values(S.notes).some(n => n.ref === id);
-  return `<span class="v ${h ? 'h' + h.color : ''} ${state.sel === id ? 'sel' : ''}" id="v${v}" data-id="${id}" tabindex="0"><sup>${v}</sup>${esc(t)}${bm ? '<span class="mk" title="Marcador">◆</span>' : ''}${nt ? '<span class="mk" title="Tiene nota">✎</span>' : ''}</span>`;
+  return `<span class="v ${h ? 'h' + h.color : ''} ${state.sel === id ? 'sel' : ''}" id="v${v}" data-id="${id}" tabindex="0"><sup>${v}</sup>${vtxt(b, c, v, t)}${bm ? '<span class="mk" title="Marcador">◆</span>' : ''}${nt ? '<span class="mk" title="Tiene nota">✎</span>' : ''}</span>`;
 }
 { let ly = 0; addEventListener('scroll', () => { const y = scrollY; if(Math.abs(y - ly) < 8) return; document.body.classList.toggle('hidetop', y > ly && y > 120); ly = y; }, {passive:true}); }
 document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.classList && e.target.classList.contains('v') && e.target.dataset.id) selectVerse(e.target.dataset.id); });

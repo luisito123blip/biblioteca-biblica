@@ -113,6 +113,9 @@ html.noside #side{display:none}
 .v.sel{outline:2px solid var(--gold)}
 .v.h1{background:var(--h1)}.v.h2{background:var(--h2)}.v.h3{background:var(--h3)}
 .v .mk{color:var(--goldt);font-family:var(--sans);font-size:.7em;margin-left:2px}
+.wj{color:light-dark(#b0201a,#ff8a80)}
+.paper .wj{color:#b0201a}
+.seg .on .wj{color:inherit}
 .chhead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin:26px 0 18px}
 .chhead h1{margin:0}
 .text{margin-inline:auto}
