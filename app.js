@@ -20,7 +20,7 @@ const BOOKS = [
 const OT = 39;
 const NAV = [
  ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
- ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
+ ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['introducciones','Introducción a los libros'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
 ];
 const BOTTOM = [['inicio','Inicio'],['biblia','Biblia'],['buscar','Buscar'],['notas','Notas'],['mas','Más']];
 const ICP = {
@@ -46,6 +46,7 @@ const ICP = {
  ajustes:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
  abajo:'<path d="M6 9l6 6 6-6"/>',
  izq:'<path d="M15 5l-7 7 7 7"/>',
+ intro:'<path d="M4 4.5h11a3 3 0 0 1 3 3V20H7a3 3 0 0 1-3-3z"/><path d="M18 20a2 2 0 0 0 2-2V6"/><path d="M11 9v.01M11 12v4"/>',
  videos:'<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M10.5 9.5v5l4.5-2.5z" fill="currentColor"/>',
  comentarios:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
  der:'<path d="M9 5l7 7-7 7"/>',
@@ -402,18 +403,72 @@ function render(){
   paintNav();
   document.body.classList.toggle('rd', route === 'biblia');
   const V = $('#view');
-  const views = {inicio:vHome, biblia:vBible, buscar:vSearch, estudios:vStudies, notas:vNotes, predicaciones:vSermons, asistente:vAssist, recursos:vResources, diccionario:vDict, atlas:vAtlas, cronologia:vChron, personajes:vPeople, comentarios:vComment, videos:vVideos};
+  const views = {inicio:vHome, biblia:vBible, buscar:vSearch, estudios:vStudies, notas:vNotes, predicaciones:vSermons, asistente:vAssist, recursos:vResources, diccionario:vDict, atlas:vAtlas, cronologia:vChron, personajes:vPeople, comentarios:vComment, videos:vVideos, introducciones:vIntro};
   (views[route] || vHome)(V);
+}
+
+/* ---- Introducción a los libros ---- */
+let INTRO = null;
+async function loadIntro(){ if(!INTRO){ try{ INTRO = await (await fetch('data/intro.json')).json(); }catch(e){ INTRO = []; } } return INTRO; }
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-intro]'); if(!t) return; e.preventDefault(); state.ib = +t.dataset.intro || 0; if(route === 'introducciones') render(); else go('introducciones'); window.scrollTo(0, 0); });
+function introRef(b, s){ const m = String(s).match(/^(\d+)(?::(\d+))?/); return m ? vid(b, +m[1], +(m[2] || 1)) : vid(b, 1, 1); }
+async function vIntro(V){
+  if(!INTRO){ V.innerHTML = '<section class="band"><div class="wrap"><p class="mute">Cargando…</p></div></section>'; await loadIntro(); if(route !== 'introducciones') return; }
+  const b = state.ib || 0, x = INTRO[b - 1];
+  if(!x){
+    const grp = (from, to) => BOOKS.slice(from, to).map((bk, i) => `<button class="ibk" data-intro="${from + i + 1}">${esc(bk[0])}</button>`).join('');
+    V.innerHTML = `<section class="band"><div class="wrap" style="max-width:900px">
+     <h1>Introducción a los libros</h1>
+     <p class="mute">Autor, fecha, tema, resumen, versículo clave y bosquejo de cada uno de los 66 libros de la Biblia.</p>
+     <h2 class="ihd">Antiguo Testamento <span class="mute small">39 libros</span></h2><div class="igrid">${grp(0, OT)}</div>
+     <h2 class="ihd">Nuevo Testamento <span class="mute small">27 libros</span></h2><div class="igrid">${grp(OT, 66)}</div>
+    </div></section>`;
+    return;
+  }
+  const name = BOOKS[b - 1][0], [kc] = x.k.split(':'), kid = introRef(b, x.k);
+  const kv = x.k.includes('-') ? (() => { const [c, r] = x.k.split(':'), [v1, v2] = r.split('-').map(Number); let s = []; for(let v = v1; v <= v2; v++) s.push(verseText(vid(b, +c, v))); return s.join(' '); })() : verseText(kid);
+  V.innerHTML = `<section class="band"><div class="wrap" style="max-width:820px">
+   <p class="small"><a href="#" data-intro="0">← Todos los libros</a></p>
+   ${TIT ? `<p class="btitle" style="text-align:left;margin:6px 0 0">${esc(TIT.t[b-1])}</p>` : ''}
+   <h1 style="margin:2px 0 4px">${esc(name)}</h1>
+   <p class="itema">${esc(x.t)}</p>
+   <div class="ifacts card">
+     <div><span>Autor</span><b>${esc(x.a)}</b></div>
+     <div><span>Fecha</span><b>${esc(x.f)}</b></div>
+     <div><span>División</span><b>${esc(x.g)}</b></div>
+     <div><span>Capítulos</span><b>${VERS.rv1909.data[b-1].length}</b></div>
+   </div>
+   <h2 class="ihd">Resumen</h2><p class="ipar">${esc(x.r)}</p>
+   <h2 class="ihd">Versículo clave</h2>
+   <blockquote class="ikey card"><q>${esc(kv)}</q><a href="#" class="ref" data-ref="${kid}">${esc(name)} ${esc(x.k)}</a> <span class="mute small">· RV1909</span></blockquote>
+   <h2 class="ihd">Bosquejo</h2>
+   <ol class="iout">${x.o.map(([r, t]) => `<li><a href="#" class="ref" data-ref="${introRef(b, r)}">${/^\d+$/.test(String(r)) || /[–-]/.test(r) ? 'Cap. ' : ''}${esc(r)}</a><span>${esc(t)}</span></li>`).join('')}</ol>
+   <h2 class="ihd">Cristo en ${esc(name)}</h2><p class="ipar icris card">${esc(x.c)}</p>
+   <div class="row" style="margin:18px 0 8px;flex-wrap:wrap">
+     <button class="gold" id="iRead">${ic('biblia')} Leer ${esc(name)} 1</button>
+     <button id="iCom">${ic('comentarios')} Comentario de Matthew Henry</button>
+   </div>
+   <div class="row" style="justify-content:space-between;margin-top:14px">
+     ${b > 1 ? `<button class="ghost" data-intro="${b - 1}">← ${esc(BOOKS[b-2][0])}</button>` : '<span></span>'}
+     ${b < 66 ? `<button class="ghost" data-intro="${b + 1}">${esc(BOOKS[b][0])} →</button>` : '<span></span>'}
+   </div>
+   <p class="mute small" style="margin-top:18px">Introducción redactada para Biblioteca Bíblica a partir de datos tradicionales y de uso común en introducciones bíblicas. La autoría y las fechas son las tradicionales o aproximadas; algunas son debatidas. Las citas se muestran en la Reina-Valera 1909 (dominio público).</p>
+  </div></section>`;
+  bindRefs(V);
+  $('#iRead').onclick = () => openPassage(b, 1, 0);
+  $('#iCom').onclick = () => openComment(b, 1, 0);
 }
 
 /* ---- Inicio ---- */
 const TILES = [
  ['biblia','Biblia','biblia'],['strong','Strong','strong'],['buscar','Concordancia','buscar'],
  ['diccionario','Diccionario bíblico','diccionario'],['atlas','Atlas bíblico','atlas'],['cronologia','Cronología','cronologia'],['personajes','Personajes','personajes'],
- ['estudios','Estudios doctrinales','estudios'],['predicaciones','Predicaciones','predicaciones'],['asistente','Asistente bíblico','asistente'],['comentarios','Comentario bíblico','comentarios'],['videos','Videos','videos']
+ ['estudios','Estudios doctrinales','estudios'],['predicaciones','Predicaciones','predicaciones'],['asistente','Asistente bíblico','asistente'],['comentarios','Comentario bíblico','comentarios'],['introducciones','Introducción a los libros','intro'],['videos','Videos','videos'],
+ ['comparar','Comparar versiones','comparar'],['notas','Mis notas','notas'],['recursos','Versiones y fuentes','recursos']
 ];
 function openTile(k){
   if(k === 'comparar'){ const o = Object.values(VERS).find(x => (x.data || x.file) && x.id !== curVer().id); if(o) setProf({cmp:o.id}, true); state.ropt = true; go('biblia'); return; }
+  if(k === 'introducciones'){ state.ib = 0; go('introducciones'); return; }
   if(k === 'strong'){ state.dtab = 'strong'; go('diccionario'); return; }
   if(k === 'diccionario'){ state.dtab = 'palabras'; go('diccionario'); return; }
   go(k);
@@ -471,7 +526,7 @@ function headsFor(b, c){ const h = TIT && TIT.h[b + '-' + c]; if(!h) return {}; 
 function chapterHtml(ver, b, c, data, sel){
   const hs = S.prof.heads === false ? {} : headsFor(b, c), par = S.prof.lay === 'p';
   const vs = data.map((t, i) => (hs[i+1] ? hs[i+1].map(h => `${par ? '</p>' : ''}<h3 class="sh">${esc(h)}</h3>${par ? '<p class="par">' : ''}`).join('') : '') + (sel ? verseSpan(b, c, i+1, t) : `<span class="v"><sup>${i+1}</sup>${esc(t)}</span>`)).join(' ');
-  return `<header class="chtop">${c === 1 && TIT ? `<p class="btitle">${esc(TIT.t[b-1])}</p>` : ''}<h1 class="chname">${esc(refName(b, c))}</h1>${ver ? `<span class="chver">${esc(ver.name)}</span>` : ''}</header>${par ? `<p class="par">${vs}</p>` : vs}`;
+  return `<header class="chtop">${c === 1 && TIT ? `<p class="btitle">${esc(TIT.t[b-1])}</p>` : ''}<h1 class="chname">${esc(refName(b, c))}</h1>${ver ? `<span class="chver">${esc(ver.name)}</span>` : ''}${c === 1 && sel ? `<button class="btnl introb" data-intro="${b}">${ic('intro')} Introducción a ${esc(BOOKS[b-1][0])}</button>` : ''}</header>${par ? `<p class="par">${vs}</p>` : vs}`;
 }
 function vBible(V){
   const B = BIBLE(); let {b, c} = S.prof.last; if(!B[b-1] || !B[b-1][c-1]){ b = 43; c = 1; }
@@ -512,6 +567,7 @@ function vBible(V){
    </div>
    <div class="chend">
      <button id="mCom">${ic('comentarios')} Comentario de este capítulo</button>
+     <button data-intro="${b}">${ic('intro')} Introducción a ${esc(BOOKS[b-1][0])}</button>
      <button class="${isRead ? '' : 'gold'}" id="mRead">${isRead ? '✓ Capítulo leído' : 'Marcar capítulo como leído'}</button>
      <p class="mute small">${esc(curVer().name)} · ${esc(curVer().lic)}.${TIT && S.prof.heads !== false ? ' Títulos de sección: Palabra de Dios para ti (CC BY-SA 4.0).' : ''}</p>
    </div>
@@ -1043,9 +1099,13 @@ async function strongDetail(){
 
 /* ---- Atlas ---- */
 let PL = [], VPL = {}, MAP = null, PLL = null;
+let PIMG = null;
+const LICN = {'PD':'Dominio público','CC-Zero':'CC0','GFDL':'GFDL','GPL':'GPL','FAL':'Licencia Arte Libre','OGL-1.0':'OGL','attribution':'Uso libre con atribución'};
+function pimgUrl(x, w){ return 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + x[0].replace('####', w); }
+function placeImg(p, w){ const x = PIMG && PIMG[p.i]; if(!x) return ''; return `<img src="${pimgUrl(x, w)}" alt="${esc(x[4] || p.n)}" loading="lazy" referrerpolicy="no-referrer" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${pimgUrl(x, 330).replace(/'/g, '%27')}'}else{this.closest('.plimg,.plth')?.remove()}">`; }
 function loadPlaces(){
   if(!PLL) PLL = Promise.all([fetch('data/lugares.json').then(r => r.json()), fetch('data/mapa.json').then(r => r.json())]).then(([p, m]) => {
-    PL = p; MAP = m;
+    PL = p; MAP = m; fetch('data/lugares-img.json').then(r => r.json()).then(j => { PIMG = j; if(route === 'atlas' && $('#plList')){ const q = $('#plQ'); if(q) q.dispatchEvent(new Event('input')); if(state.pl != null) selectPlace(state.pl, false); } }).catch(() => {});
     p.forEach((x, i) => x.r.forEach(v => (VPL[v] = VPL[v] || []).push(i)));
     return p;
   }).catch(() => { PLL = null; return null; });
@@ -1074,7 +1134,7 @@ function atlasUI(){
      <div id="plList" class="slist" style="margin-top:8px;max-height:420px;overflow:auto"></div></div>
     <div id="plDet"></div>
    </div>
-   <p class="mute small" style="margin-top:16px">Datos de ${PL.length.toLocaleString('es')} lugares: OpenBible.info, Bible Geocoding Data (CC BY 4.0), que reúne las identificaciones propuestas en más de 70 obras de referencia. Mapa base: Natural Earth (dominio público). Los nombres en español se tomaron de la RV1909; cuando no se encontró el nombre, se muestra el de la fuente.</p>`;
+   <p class="mute small" style="margin-top:16px">Datos de ${PL.length.toLocaleString('es')} lugares: OpenBible.info, Bible Geocoding Data (CC BY 4.0), que reúne las identificaciones propuestas en más de 70 obras de referencia. Mapa base: Natural Earth (dominio público). Fotos: Wikimedia Commons, seleccionadas por OpenBible.info; cada foto indica su autor y licencia, y puede mostrar la ubicación propuesta del lugar o un objeto hallado allí. Los nombres en español se tomaron de la RV1909; cuando no se encontró el nombre, se muestra el de la fuente.</p>`;
   const svg = $('#map');
   if(!VB) VB = viewFor(VIEWS.israel);
   const setVB = () => { svg.setAttribute('viewBox', VB.map(n => n.toFixed(1)).join(' ')); drawPts(); };
@@ -1097,7 +1157,7 @@ function atlasUI(){
   const paintList = () => {
     const q = norm(state.plq || ''), t = state.plt || '';
     const L = PL.map((p, i) => i).filter(i => (!t || PL[i].t === t) && (!q || norm(PL[i].n + ' ' + PL[i].e + ' ' + PL[i].a.map(a => a[3]).join(' ')).includes(q))).slice(0, 150);
-    $('#plList').innerHTML = L.map(i => `<button data-pi="${i}" class="${state.pl === i ? 'on' : ''}"><b>${esc(PL[i].n)}</b><br><span class="mute small">${esc(PL[i].t)} · ${PL[i].r.length} versículo${PL[i].r.length === 1 ? '' : 's'}</span></button>`).join('') || '<p class="mute small">Sin resultados.</p>';
+    $('#plList').innerHTML = L.map(i => `<button data-pi="${i}" class="plbtn ${state.pl === i ? 'on' : ''}">${PIMG && PIMG[PL[i].i] ? `<span class="plth">${placeImg(PL[i], 120)}</span>` : ''}<span><b>${esc(PL[i].n)}</b><br><span class="mute small">${esc(PL[i].t)} · ${PL[i].r.length} versículo${PL[i].r.length === 1 ? '' : 's'}</span></span></button>`).join('') || '<p class="mute small">Sin resultados.</p>';
     $('#plList').querySelectorAll('[data-pi]').forEach(b => b.onclick = () => selectPlace(+b.dataset.pi, true));
   };
   $('#plQ').oninput = e => { state.plq = e.target.value; paintList(); drawPts(); };
@@ -1127,7 +1187,8 @@ function selectPlace(i, center){
   document.querySelectorAll('#plList .on').forEach(x => x.classList.remove('on')); const lb = document.querySelector(`#plList [data-pi="${i}"]`); if(lb) lb.classList.add('on');
   const det = $('#plDet'); if(!det) return;
   const lim = state.plAll === i ? 400 : 12;
-  det.innerHTML = `<div class="card"><span class="pill">${esc(p.t)}</span> <span class="pill ${p.c === 2 ? 'ok' : p.c === 0 ? 'warn' : ''}">${CONF[p.c]}</span>
+  const im = PIMG && PIMG[p.i];
+  det.innerHTML = `<div class="card">${im ? `<figure class="plimg">${placeImg(p, 960)}<figcaption>${im[4] ? esc(im[4]) + ' · ' : ''}Foto: <a href="${esc(im[3])}" target="_blank" rel="noopener">${esc(im[1] || 'Wikimedia Commons')}</a> · ${esc(LICN[im[2]] || im[2].replace(/-/g, ' '))} · Wikimedia Commons</figcaption></figure>` : ''}<span class="pill">${esc(p.t)}</span> <span class="pill ${p.c === 2 ? 'ok' : p.c === 0 ? 'warn' : ''}">${CONF[p.c]}</span>
    <h2 style="margin-top:10px">${esc(p.n)}</h2>${norm(p.n) !== norm(p.e) ? `<p class="mute small">Nombre en la fuente: ${esc(p.e)}</p>` : ''}
    <h3>${p.m > 1 ? 'Identificaciones propuestas' : 'Identificación'}</h3>
    <ol class="small">${p.a.map(a => `<li>${esc(a[3] || 'Ubicación aproximada')} <span class="mute">· ${a[1].toFixed(3)}° N, ${a[0].toFixed(3)}° E · puntuación ${a[2]}</span></li>`).join('')}</ol>

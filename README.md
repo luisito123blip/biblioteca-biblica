@@ -11,3 +11,5 @@ Aplicación de estudio de la Biblia en español: lector con títulos de sección
 - Lugares: OpenBible.info (CC BY 4.0). Mapa base: Natural Earth (dominio público).
 - Personajes: Theographic Bible Metadata (CC BY-SA 4.0); resúmenes del Diccionario de Easton (dominio público).
 - Comentario: Matthew Henry, *Commentary on the Whole Bible* (dominio público), vía Open Christian Data (CC0).
+- Introducción a los libros: redactada para Biblioteca Bíblica (autoría y fechas tradicionales o aproximadas).
+- Fotos del atlas: Wikimedia Commons, selección de OpenBible.info (Bible Geocoding Data, CC BY 4.0); cada foto muestra su autor y licencia.

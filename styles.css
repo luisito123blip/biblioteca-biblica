@@ -398,3 +398,27 @@ body:has(#vbar) .navf{display:none}
 .vplayer{aspect-ratio:16/9;width:100%;background:#000}.vplayer iframe{width:100%;height:100%;border:0;display:block}
 .vinfo{padding:12px 14px 10px}.vinfo h3{font-size:20px;margin:8px 0 2px}.vinfo p{margin:4px 0}
 .vcats{flex-wrap:wrap}.vcats button{min-height:36px;font-size:14px;padding:4px 12px}
+/* ---- Introducción a los libros ---- */
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+.ibk{justify-content:flex-start;text-align:left;min-height:44px;font-size:15px}
+.ihd{font-size:1.25rem;margin:22px 0 8px}
+.itema{font-family:var(--serif,Georgia,serif);font-size:1.15rem;color:var(--gold);margin:0 0 14px}
+.ifacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px 18px}
+.ifacts span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.ifacts b{font-weight:600;font-size:15px;line-height:1.35}
+.ipar{line-height:1.65;font-size:1.02rem}
+.ikey{margin:0;border-left:3px solid var(--gold)}
+.ikey q{display:block;font-family:var(--serif,Georgia,serif);font-size:1.1rem;line-height:1.6;margin-bottom:8px;quotes:"«" "»"}
+.iout{padding-left:0;list-style:none;counter-reset:io;margin:0}
+.iout li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.iout li a{flex:0 0 96px;font-weight:600;white-space:nowrap}
+.icris{border-left:3px solid var(--gold)}
+.introb{font-size:15px;font-family:inherit;margin:12px auto 0;display:inline-flex;gap:6px;align-items:center}
+/* ---- Fotos del atlas ---- */
+.plimg{margin:-4px -4px 14px;border-radius:10px;overflow:hidden;background:var(--line)}
+.plimg img{display:block;width:100%;max-height:340px;object-fit:cover}
+.plimg figcaption{font-size:12px;line-height:1.4;padding:8px 10px;opacity:.85}
+.plimg figcaption a{color:inherit}
+.slist button.plbtn{display:flex;gap:10px;align-items:center;text-align:left}
+.plth{flex:0 0 56px;width:56px;height:56px;border-radius:8px;overflow:hidden;background:var(--line)}
+.plth img{width:100%;height:100%;object-fit:cover;display:block}
