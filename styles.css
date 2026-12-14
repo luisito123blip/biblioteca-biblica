@@ -422,3 +422,10 @@ body:has(#vbar) .navf{display:none}
 .slist button.plbtn{display:flex;gap:10px;align-items:center;text-align:left}
 .plth{flex:0 0 56px;width:56px;height:56px;border-radius:8px;overflow:hidden;background:var(--line)}
 .plth img{width:100%;height:100%;object-fit:cover;display:block}
+.nmean{margin:8px 0 10px;padding:10px 12px;border-left:3px solid var(--gold);background:rgba(200,160,80,.08);border-radius:0 8px 8px 0;font-family:var(--serif,Georgia,serif);font-size:1.05rem;line-height:1.45}
+.nmean span{display:block;font-family:inherit;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:2px}
+.nlist .item{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.nlist .item b{min-width:120px}
+.nletters{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.nletters button{min-height:34px;min-width:34px;padding:2px 8px;font-size:14px}
+.nletters button.on{background:var(--gold);color:var(--night);font-weight:700}

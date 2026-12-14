@@ -18,10 +18,10 @@ const BOOKS = [
  ['Judas','jud'],['Apocalipsis','ap apoc']
 ];
 const OT = 39;
-const APPV = 9;
+const APPV = 10;
 const NAV = [
  ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
- ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['introducciones','Introducción a los libros'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
+ ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['introducciones','Introducción a los libros'],['nombres','Significado de los nombres'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
 ];
 const BOTTOM = [['inicio','Inicio'],['biblia','Biblia'],['buscar','Buscar'],['notas','Notas'],['mas','Más']];
 const ICP = {
@@ -48,6 +48,7 @@ const ICP = {
  abajo:'<path d="M6 9l6 6 6-6"/>',
  izq:'<path d="M15 5l-7 7 7 7"/>',
  intro:'<path d="M4 4.5h11a3 3 0 0 1 3 3V20H7a3 3 0 0 1-3-3z"/><path d="M18 20a2 2 0 0 0 2-2V6"/><path d="M11 9v.01M11 12v4"/>',
+ nombres:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
  videos:'<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M10.5 9.5v5l4.5-2.5z" fill="currentColor"/>',
  comentarios:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
  der:'<path d="M9 5l7 7-7 7"/>',
@@ -404,8 +405,46 @@ function render(){
   paintNav();
   document.body.classList.toggle('rd', route === 'biblia');
   const V = $('#view');
-  const views = {inicio:vHome, biblia:vBible, buscar:vSearch, estudios:vStudies, notas:vNotes, predicaciones:vSermons, asistente:vAssist, recursos:vResources, diccionario:vDict, atlas:vAtlas, cronologia:vChron, personajes:vPeople, comentarios:vComment, videos:vVideos, introducciones:vIntro};
+  const views = {inicio:vHome, biblia:vBible, buscar:vSearch, estudios:vStudies, notas:vNotes, predicaciones:vSermons, asistente:vAssist, recursos:vResources, diccionario:vDict, atlas:vAtlas, cronologia:vChron, personajes:vPeople, comentarios:vComment, videos:vVideos, introducciones:vIntro, nombres:vNames};
   (views[route] || vHome)(V);
+}
+
+/* ---- Significado de los nombres ---- */
+let NLIST = null;
+function buildNames(){
+  if(NLIST) return NLIST;
+  const seen = new Set(), L = [];
+  const add = (name, m, kind, i) => { const base = name.replace(/\s*\(.*?\)\s*/g, ' ').trim(); const key = norm(base) + '|' + m; if(seen.has(key)) return; seen.add(key); L.push({n:base, m, kind, i, s:norm(base + ' ' + m)}); };
+  PE.forEach((p, i) => { const m = NOM['p:' + p.k]; if(m) add(p.n, m, 'p', i); });
+  PL.forEach((p, i) => { const m = NOM['l:' + p.i]; if(m) add(p.n, m, 'l', i); });
+  L.sort((x, z) => x.n.localeCompare(z.n, 'es'));
+  return (NLIST = L);
+}
+function vNames(V){
+  V.innerHTML = `<section class="band"><div class="wrap" style="max-width:900px"><h1>Significado de los nombres</h1><div id="nom"><p class="mute">Cargando…</p></div></div></section>`;
+  Promise.all([loadNames(), loadPeople(), loadPlaces()]).then(() => { if(route !== 'nombres') return; if(!NOM || !PE.length){ $('#nom').innerHTML = '<p>No se pudieron cargar los nombres.</p>'; return; } namesUI(); });
+}
+function namesUI(){
+  const L = buildNames(), box = $('#nom');
+  const letters = [...new Set(L.map(x => norm(x.n)[0].toUpperCase()))].filter(c => /[A-Z]/.test(c)).sort();
+  box.innerHTML = `<p class="mute">Significado tradicional de ${L.length.toLocaleString('es')} nombres de personas y lugares de la Biblia. Toca un nombre para ver a la persona o el lugar.</p>
+   <input id="nQ" type="search" placeholder="Buscar un nombre o un significado: Pedro, roca, luz…" aria-label="Buscar nombre" value="${esc(state.nq || '')}">
+   <div class="nletters"><button data-nl="" class="${!state.nl ? 'on' : ''}">Todos</button>${letters.map(c => `<button data-nl="${c}" class="${state.nl === c ? 'on' : ''}">${c}</button>`).join('')}</div>
+   <div class="seg" style="margin-bottom:10px"><button data-nk="" class="${!state.nk ? 'on' : ''}">Todos</button><button data-nk="p" class="${state.nk === 'p' ? 'on' : ''}">Personas</button><button data-nk="l" class="${state.nk === 'l' ? 'on' : ''}">Lugares</button></div>
+   <div id="nRes" class="list nlist"></div>
+   <p class="mute small" style="margin-top:16px">Fuente: Roswell D. Hitchcock, <i>An Interpreting Dictionary of Scripture Proper Names</i> (1869, dominio público), traducido al español para Biblioteca Bíblica. Son significados tradicionales: varios se basan en etimologías antiguas que los estudiosos modernos discuten. Para el sentido de cada palabra hebrea o griega, consulta también el diccionario Strong.</p>`;
+  const paint = () => {
+    const q = norm(state.nq || ''), l = state.nl || '', k = state.nk || '';
+    const R = L.filter(x => (!k || x.kind === k) && (!l || norm(x.n)[0].toUpperCase() === l) && (!q || x.s.includes(q)));
+    const lim = state.nAll ? 3000 : 200;
+    $('#nRes').innerHTML = R.slice(0, lim).map((x, j) => `<div class="item"><a href="#" data-nx="${L.indexOf(x)}"><b>${esc(x.n)}</b></a><span>${esc(x.m)}</span><span class="mute small">${x.kind === 'p' ? 'persona' : 'lugar'}</span></div>`).join('') + (R.length > lim ? `<button id="nMore" style="margin-top:10px">Ver los ${R.length.toLocaleString('es')}</button>` : '') || '<p class="mute">Sin resultados.</p>';
+    $('#nRes').querySelectorAll('[data-nx]').forEach(a => a.onclick = e => { e.preventDefault(); const x = L[+a.dataset.nx]; if(x.kind === 'p'){ state.pe = x.i; go('personajes'); } else { state.pl = x.i; go('atlas'); } });
+    const mo = $('#nMore'); if(mo) mo.onclick = () => { state.nAll = true; paint(); };
+  };
+  $('#nQ').oninput = e => { state.nq = e.target.value; state.nAll = false; paint(); };
+  box.querySelectorAll('[data-nl]').forEach(b => b.onclick = () => { state.nl = b.dataset.nl; state.nAll = false; box.querySelectorAll('[data-nl]').forEach(x => x.classList.toggle('on', x === b)); paint(); });
+  box.querySelectorAll('[data-nk]').forEach(b => b.onclick = () => { state.nk = b.dataset.nk; box.querySelectorAll('[data-nk]').forEach(x => x.classList.toggle('on', x === b)); paint(); });
+  paint();
 }
 
 /* ---- Introducción a los libros ---- */
@@ -465,7 +504,7 @@ const TILES = [
  ['biblia','Biblia','biblia'],['strong','Strong','strong'],['buscar','Concordancia','buscar'],
  ['diccionario','Diccionario bíblico','diccionario'],['atlas','Atlas bíblico','atlas'],['cronologia','Cronología','cronologia'],['personajes','Personajes','personajes'],
  ['estudios','Estudios doctrinales','estudios'],['predicaciones','Predicaciones','predicaciones'],['asistente','Asistente bíblico','asistente'],['comentarios','Comentario bíblico','comentarios'],['introducciones','Introducción a los libros','intro'],['videos','Videos','videos'],
- ['comparar','Comparar versiones','comparar'],['notas','Mis notas','notas'],['recursos','Versiones y fuentes','recursos']
+ ['comparar','Comparar versiones','comparar'],['notas','Mis notas','notas'],['nombres','Significado de los nombres','nombres']
 ];
 function openTile(k){
   if(k === 'comparar'){ const o = Object.values(VERS).find(x => (x.data || x.file) && x.id !== curVer().id); if(o) setProf({cmp:o.id}, true); state.ropt = true; go('biblia'); return; }
@@ -1108,7 +1147,7 @@ function pimgUrl(x, w){ return 'https://upload.wikimedia.org/wikipedia/commons/t
 function placeImg(p, w){ const x = PIMG && PIMG[p.i]; if(!x) return ''; return `<img src="${pimgUrl(x, w)}" alt="${esc(x[4] || p.n)}" loading="lazy" referrerpolicy="no-referrer" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${pimgUrl(x, 330).replace(/'/g, '%27')}'}else{this.closest('.plimg,.plth')?.remove()}">`; }
 function loadPlaces(){
   if(!PLL) PLL = Promise.all([fetch('data/lugares.json').then(r => r.json()), fetch('data/mapa.json').then(r => r.json())]).then(([p, m]) => {
-    PL = p; MAP = m; fetch('data/lugares-img.json').then(r => r.json()).then(j => { PIMG = j; if(route === 'atlas' && $('#plList')){ const q = $('#plQ'); if(q) q.dispatchEvent(new Event('input')); if(state.pl != null) selectPlace(state.pl, false); } }).catch(() => {});
+    PL = p; MAP = m; loadNames().then(() => { if(route === 'atlas' && state.pl != null && $('#plDet')) selectPlace(state.pl, false); }); fetch('data/lugares-img.json').then(r => r.json()).then(j => { PIMG = j; if(route === 'atlas' && $('#plList')){ const q = $('#plQ'); if(q) q.dispatchEvent(new Event('input')); if(state.pl != null) selectPlace(state.pl, false); } }).catch(() => {});
     p.forEach((x, i) => x.r.forEach(v => (VPL[v] = VPL[v] || []).push(i)));
     return p;
   }).catch(() => { PLL = null; return null; });
@@ -1192,7 +1231,7 @@ function selectPlace(i, center){
   const lim = state.plAll === i ? 400 : 12;
   const im = PIMG && PIMG[p.i];
   det.innerHTML = `<div class="card">${im ? `<figure class="plimg">${placeImg(p, 960)}<figcaption>${im[4] ? esc(im[4]) + ' · ' : ''}Foto: <a href="${esc(im[3])}" target="_blank" rel="noopener">${esc(im[1] || 'Wikimedia Commons')}</a> · ${esc(LICN[im[2]] || im[2].replace(/-/g, ' '))} · Wikimedia Commons</figcaption></figure>` : ''}<span class="pill">${esc(p.t)}</span> <span class="pill ${p.c === 2 ? 'ok' : p.c === 0 ? 'warn' : ''}">${CONF[p.c]}</span>
-   <h2 style="margin-top:10px">${esc(p.n)}</h2>${norm(p.n) !== norm(p.e) ? `<p class="mute small">Nombre en la fuente: ${esc(p.e)}</p>` : ''}
+   <h2 style="margin-top:10px">${esc(p.n)}</h2>${nameBox(NOM && NOM['l:' + p.i])}${norm(p.n) !== norm(p.e) ? `<p class="mute small">Nombre en la fuente: ${esc(p.e)}</p>` : ''}
    <h3>${p.m > 1 ? 'Identificaciones propuestas' : 'Identificación'}</h3>
    <ol class="small">${p.a.map(a => `<li>${esc(a[3] || 'Ubicación aproximada')} <span class="mute">· ${a[1].toFixed(3)}° N, ${a[0].toFixed(3)}° E · puntuación ${a[2]}</span></li>`).join('')}</ol>
    ${p.m > p.a.length ? `<p class="mute small">Y ${p.m - p.a.length} propuesta(s) más con menos apoyo.</p>` : ''}
@@ -1239,7 +1278,11 @@ function evHtml(e){
 
 /* ---- Personajes y genealogías ---- */
 let PE = [], VPE = {}, PEL = null;
+let NOM = null, NOML = null;
+function loadNames(){ if(!NOML) NOML = fetch('data/nombres.json').then(r => r.json()).then(j => (NOM = j)).catch(() => { NOML = null; return null; }); return NOML; }
+const nameBox = m => m ? `<p class="nmean"><span>Significado del nombre</span>${esc(m)}</p>` : '';
 function loadPeople(){
+  loadNames().then(() => { if(route === 'personajes' && state.pe != null && $('#peDet')) selectPerson(state.pe); });
   if(!PEL) PEL = fetch('data/personajes.json').then(r => r.json()).then(d => { PE = d; d.forEach((x, i) => x.r.forEach(v => (VPE[v] = VPE[v] || []).push(i))); return d; }).catch(() => { PEL = null; return null; });
   return PEL;
 }
@@ -1286,6 +1329,7 @@ function selectPerson(i){
   det.innerHTML = `<div class="card">
    ${p.j ? '<span class="pill ok">En la genealogía de Jesús</span> ' : ''}${p.t ? p.t.map(t => `<span class="pill">Tribu: ${esc(t)}</span>`).join(' ') : ''}
    <h2 style="margin-top:10px">${esc(p.n)}</h2>
+   ${nameBox(NOM && NOM['p:' + p.k])}
    <p class="mute small">Nombre en la fuente: ${esc(p.e)}${p.a ? ' · también llamad' + g + ': ' + esc(p.a.split(',').map(x => x.trim()).join(', ')) : ''} · ${p.r.length} versículo${p.r.length === 1 ? '' : 's'}</p>
    <div class="fam">
     ${p.f >= 0 ? `<div><span class="tag">Padre</span>${chip(p.f)}</div>` : ''}

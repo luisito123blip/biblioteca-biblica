@@ -13,3 +13,4 @@ Aplicación de estudio de la Biblia en español: lector con títulos de sección
 - Comentario: Matthew Henry, *Commentary on the Whole Bible* (dominio público), vía Open Christian Data (CC0).
 - Introducción a los libros: redactada para Biblioteca Bíblica (autoría y fechas tradicionales o aproximadas).
 - Fotos del atlas: Wikimedia Commons, selección de OpenBible.info (Bible Geocoding Data, CC BY 4.0); cada foto muestra su autor y licencia.
+- Significado de los nombres: Roswell D. Hitchcock, *An Interpreting Dictionary of Scripture Proper Names* (1869, dominio público), traducido al español.
