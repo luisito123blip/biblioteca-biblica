@@ -429,3 +429,30 @@ body:has(#vbar) .navf{display:none}
 .nletters{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
 .nletters button{min-height:34px;min-width:34px;padding:2px 8px;font-size:14px}
 .nletters button.on{background:var(--gold);color:var(--night);font-weight:700}
+/* ---- Estudios ampliados ---- */
+.study .sth{font-size:1.08rem;margin:18px 0 6px;color:var(--goldt,var(--gold))}
+.study .vida{border:1px solid var(--gold);border-radius:12px;padding:6px 18px 10px;background:rgba(200,160,80,.07)}
+.study .vida li{margin:6px 0}
+.study .memo q{display:block;font-family:var(--serif,Georgia,serif);font-size:1.15rem;line-height:1.6;margin-bottom:6px;quotes:"«" "»"}
+.tabfig{margin:10px 0 18px;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.tabfig svg{width:100%;height:auto;display:block}
+.tabfig figcaption{font-size:13px;opacity:.8;margin-top:6px}
+.tb-court{fill:rgba(255,255,255,.04);stroke:#d9d2c0;stroke-width:3}
+.tb-gate{fill:#3b5bab;stroke:#b33;stroke-width:2}
+.tb-mh{fill:rgba(212,175,55,.35);stroke:#d4af37;stroke-width:3}
+.tb-hp{fill:rgba(212,175,55,.18);stroke:#d4af37;stroke-width:3}
+.tb-veil{stroke:#7d3cff;stroke-width:6}
+.tb-gold{fill:#d4af37}
+.tb-bronze{fill:#b0763a}
+.tb-lead{stroke:#bbb;stroke-width:1.5}
+.tb-path{stroke:#d4af37;stroke-width:2;stroke-dasharray:8 8;fill:none;opacity:.7}
+.tb-t{fill:currentColor;font-size:20px;font-weight:700;text-anchor:middle;letter-spacing:.04em}
+.tb-n{fill:currentColor;font-size:18px;text-anchor:middle}
+.tb-s{fill:currentColor;font-size:17px;text-anchor:middle;opacity:.75}
+.tabfig svg{max-width:420px;margin:0 auto}
+.tb-num circle{fill:#101c2c;stroke:#d4af37;stroke-width:3}
+.tb-num text{fill:#f1e2b8;font-size:24px;font-weight:700;text-anchor:middle}
+.tb-t{font-size:26px}.tb-s{font-size:22px}
+.tblegend{columns:2;column-gap:20px;font-size:14px;margin:10px 0 4px;padding-left:22px}
+.tblegend li{break-inside:avoid;margin:2px 0}
+@media(max-width:420px){.tblegend{columns:1}}
