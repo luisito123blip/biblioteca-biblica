@@ -18,6 +18,7 @@ const BOOKS = [
  ['Judas','jud'],['Apocalipsis','ap apoc']
 ];
 const OT = 39;
+const APPV = 9;
 const NAV = [
  ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
  ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['introducciones','Introducción a los libros'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
@@ -495,6 +496,7 @@ function vHome(V){
       <button class="gold" id="hCont">Leer ${ic('biblia')}</button>
     </div>
     ${installCard()}
+    <p class="mute small" style="text-align:center;margin:6px 0 0">Versión ${APPV} · <a href="#" id="chkUpd">Buscar actualización</a></p>
     <div class="tiles">${TILES.map(([k, t, i]) => `<button class="tile" data-tile="${k}">${ic(i)}<span>${t}</span></button>`).join('')}</div>
     ${next ? `<p class="small mute" style="margin-top:14px">Siguiente capítulo sin leer: <a href="#" id="hNext">${esc(refName(next[0], next[1]))}</a></p>` : ''}
   </div></section>
@@ -505,6 +507,7 @@ function vHome(V){
   $('#hCont').onclick = () => openPassage(b, c);
   if(next) $('#hNext').onclick = e => { e.preventDefault(); openPassage(next[0], next[1]); };
   V.querySelectorAll('[data-tile]').forEach(x => x.onclick = () => openTile(x.dataset.tile));
+  const cu = $('#chkUpd'); if(cu) cu.onclick = e => { e.preventDefault(); checkUpdate(true); };
   bindInstall(V);
   bindRefs(V);
 }
@@ -1702,6 +1705,21 @@ function installCard(){
   return '';
 }
 function bindInstall(V){ const b = V.querySelector('#instB'); if(b) b.onclick = async () => { if(!INST) return; INST.prompt(); try{ await INST.userChoice; }catch(e){} INST = null; render(); }; }
+async function checkUpdate(manual){
+  try{
+    const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); if(!r.ok) throw 0; const j = await r.json();
+    if(j.v > APPV){
+      try{ if(sessionStorage.getItem('bb.upd') == j.v) return; sessionStorage.setItem('bb.upd', j.v); }catch(e){}
+      if(manual) toast('Actualizando…');
+      try{ const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(x => x.unregister())); }catch(e){}
+      try{ const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }catch(e){}
+      location.replace(location.pathname + '?u=' + j.v + location.hash); return;
+    }
+    if(manual) toast('Ya tienes la versión más reciente (' + APPV + ')');
+  }catch(e){ if(manual) toast('No se pudo comprobar. Revisa tu conexión.'); }
+}
+if(!inClaude() && location.protocol === 'https:') window.addEventListener('load', () => setTimeout(() => checkUpdate(false), 1500));
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && !inClaude() && location.protocol === 'https:') checkUpdate(false); });
 if('serviceWorker' in navigator && !inClaude() && (location.protocol === 'https:' || location.hostname === 'localhost')){ window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(rg => rg.update()).catch(() => {}); let rl = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if(rl) return; rl = true; location.reload(); }); }); }
 
 /* ========== Arranque ========== */
