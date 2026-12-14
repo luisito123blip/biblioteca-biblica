@@ -1544,7 +1544,7 @@ function vVideos(V){
   const cats = VCATS.filter(c => all.concat(VREC).some(([, x]) => x.cat === c));
   V.innerHTML = `<section class="band"><div class="wrap" style="max-width:900px">
    <h1>Videos</h1>
-   <p class="mute">Guarda predicaciones, estudios y alabanzas de YouTube y míralos aquí, con sus versículos y tus apuntes.</p>
+   <p class="mute">Guarda predicaciones, estudios y alabanzas de YouTube y míralos aquí, con sus versículos y tus apuntes. <span class="small">(versión 6)</span></p>
    <form id="vAdd" class="card" style="margin:14px 0 18px">
      <label for="vUrl" style="margin-top:0">Enlace de YouTube</label>
      <input id="vUrl" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…  o  https://www.youtube.com/watch?v=…">
@@ -1559,11 +1559,11 @@ function vVideos(V){
    </form>
    ${`<div class="row" style="margin-bottom:12px"><input id="vQ" type="search" class="grow" placeholder="Buscar videos" value="${esc(state.vq || '')}" aria-label="Buscar videos">
      <div class="seg vcats"><button data-vc="" class="${!cat ? 'on' : ''}">Todos</button>${cats.map(c => `<button data-vc="${esc(c)}" class="${cat === c ? 'on' : ''}">${esc(c)}</button>`).join('')}</div></div>`}
-   <h2 style="margin:8px 0 10px">Mis videos</h2>
-   <div class="vgrid">${list.map(([id, x]) => videoCard(id, x)).join('') || `<p class="mute">${all.length ? 'Ningún video coincide.' : 'Aún no tienes videos propios. Pega arriba un enlace o guarda uno de los recomendados.'}</p>`}</div>
-   <h2 style="margin:28px 0 4px">Recomendados: predicaciones y enseñanzas apostólicas</h2>
+   <h2 style="margin:8px 0 4px">Recomendados: predicaciones y enseñanzas apostólicas</h2>
    <p class="mute small" style="margin:0 0 12px">Selección inicial de YouTube sobre la unicidad de Dios y el bautismo en el nombre de Jesús, elegida por título y canal. Revisa cada video con tu Biblia; puedes guardarlos en tu lista para añadir apuntes.</p>
    <div class="vgrid">${VREC.filter(([, x]) => (!cat || x.cat === cat) && (!q || norm(x.title + ' ' + x.refs + ' ' + x.by).includes(q))).map(([id, x]) => videoCard(id, x)).join('') || '<p class="mute">Ningún recomendado coincide.</p>'}</div>
+   <h2 style="margin:28px 0 10px">Mis videos</h2>
+   <div class="vgrid">${list.map(([id, x]) => videoCard(id, x)).join('') || `<p class="mute">${all.length ? 'Ningún video coincide.' : 'Aún no tienes videos propios. Pega arriba un enlace o guarda uno de los recomendados.'}</p>`}</div>
    ${inClaude() ? '<p class="mute small" style="margin-top:14px">Dentro de Claude los videos se abren en YouTube. En la app instalada desde GitHub se reproducen aquí mismo.</p>' : ''}
   </div></section>`;
   const url = $('#vUrl');
