@@ -18,7 +18,7 @@ const BOOKS = [
  ['Judas','jud'],['Apocalipsis','ap apoc']
 ];
 const OT = 39;
-const APPV = 11;
+const APPV = 12;
 const NAV = [
  ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
  ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['introducciones','Introducción a los libros'],['nombres','Significado de los nombres'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
@@ -380,14 +380,17 @@ function confirmBox(msg, ok, label){
 let route = 'inicio';
 const state = {study:null, sermon:null, ntab:'notes', nq:'', sq:'', sopt:{mode:'all', test:'', book:'', acc:true}, sres:null, slimit:150, chat:[], showBooks:false, sel:null, ropt:false, pick:false, vmenu:false};
 function navHtml(cls){
-  return NAV.map(([id, l], i) => (id === 'recursos' ? '<div class="sep">Biblioteca</div>' : '') + `<a href="#${id}" class="${route === id ? 'on' : ''}">${ic(id)}<span>${l}</span></a>`).join('');
+  return NAV.map(([id, l], i) => (id === 'recursos' ? '<div class="sep">Biblioteca</div>' : '') + `<a href="#${id}" class="${route === id ? 'on' : ''}">${ic(id === 'introducciones' ? 'intro' : id)}<span>${l}</span></a>`).join('');
 }
 function paintNav(){
   $('#nav').innerHTML = navHtml();
   $('#bottom').innerHTML = BOTTOM.map(([id, l]) => `<a href="${id === 'mas' ? '#' : '#' + id}" data-k="${id}" class="${route === id || (id === 'mas' && !BOTTOM.some(b => b[0] === route)) ? 'on' : ''}">${ic(id)}<span>${l}</span></a>`).join('');
 }
 $('#bottom').addEventListener('click', e => { const a = e.target.closest('a'); if(a && a.dataset.k === 'mas'){ e.preventDefault(); openDrawer(); } });
-$('#menuBtn').onclick = openDrawer;
+const DESK = () => matchMedia('(min-width:900px)').matches;
+function setSide(hide){ document.documentElement.classList.toggle('noside', hide); try{ localStorage.setItem('bb.noside', hide ? '1' : ''); }catch(e){} $('#menuBtn').setAttribute('aria-label', DESK() ? (hide ? 'Mostrar menú lateral' : 'Ocultar menú lateral') : 'Abrir menú'); $('#menuBtn').title = $('#menuBtn').getAttribute('aria-label'); }
+try{ setSide(localStorage.getItem('bb.noside') === '1'); }catch(e){}
+$('#menuBtn').onclick = () => { if(DESK()) setSide(!document.documentElement.classList.contains('noside')); else openDrawer(); };
 function openDrawer(){ const d = $('#drawer'); d.innerHTML = '<div><p style="color:#c9c2ae;padding:0 12px" class="small">Biblioteca Bíblica</p>' + navHtml() + '</div>'; d.hidden = false; }
 $('#drawer').addEventListener('click', e => { if(e.target.id === 'drawer' || e.target.closest('a')) $('#drawer').hidden = true; });
 function go(r){ if(location.hash !== '#' + r) location.hash = r; else render(); }
@@ -599,13 +602,14 @@ function vBible(V){
      <div class="row"><span class="olab">Letra</span><button id="fsM" aria-label="Letra más pequeña">A−</button><button id="fsP" aria-label="Letra más grande">A+</button></div>
      <div class="row"><span class="olab">Tema</span><button id="thT">${theme === 'light' ? 'Cambiar a oscuro' : 'Cambiar a claro'}</button></div>
      <div class="row"><span class="olab">Versículos</span><div class="seg"><button data-lay="v" class="${S.prof.lay !== 'p' ? 'on' : ''}">Separados</button><button data-lay="p" class="${S.prof.lay === 'p' ? 'on' : ''}">En párrafo</button></div></div>
+     <div class="row"><span class="olab">Tipo de letra</span><div class="seg"><button data-ff="" class="${!S.prof.ff ? 'on' : ''}" style="font-family:var(--read)">Clásica</button><button data-ff="s" class="${S.prof.ff === 's' ? 'on' : ''}" style="font-family:var(--sans)">Moderna</button><button data-ff="g" class="${S.prof.ff === 'g' ? 'on' : ''}" style="font-family:Georgia,serif">Georgia</button></div></div>
      <div class="row"><span class="olab">Títulos</span><div class="seg"><button data-hd="1" class="${S.prof.heads !== false ? 'on' : ''}">Mostrar</button><button data-hd="0" class="${S.prof.heads === false ? 'on' : ''}">Ocultar</button></div></div>
    </div>` : ''}
   </div>
   <section class="band rband"><div class="wrap">
    <div class="cols" style="--n:${cmp ? 2 : 1}">
-     <article class="text rtext ${S.prof.lay === 'p' ? 'lay-p' : ''}" style="--fs:${S.prof.fs}px">${chapterHtml(cmp ? curVer() : null, b, c, B[b-1][c-1], true)}</article>
-     ${cmp ? `<article class="text rtext ${S.prof.lay === 'p' ? 'lay-p' : ''}" style="--fs:${S.prof.fs}px">${(cmp.data[b-1] || [])[c-1] ? chapterHtml(cmp, b, c, cmp.data[b-1][c-1], false) : '<p class="mute">Este capítulo no está en esta versión.</p>'}</article>` : ''}
+     <article class="text rtext ${S.prof.lay === 'p' ? 'lay-p' : ''} ${S.prof.ff ? 'ff-' + S.prof.ff : ''}" style="--fs:${S.prof.fs}px">${chapterHtml(cmp ? curVer() : null, b, c, B[b-1][c-1], true)}</article>
+     ${cmp ? `<article class="text rtext ${S.prof.lay === 'p' ? 'lay-p' : ''} ${S.prof.ff ? 'ff-' + S.prof.ff : ''}" style="--fs:${S.prof.fs}px">${(cmp.data[b-1] || [])[c-1] ? chapterHtml(cmp, b, c, cmp.data[b-1][c-1], false) : '<p class="mute">Este capítulo no está en esta versión.</p>'}</article>` : ''}
    </div>
    <div class="chend">
      <button id="mCom">${ic('comentarios')} Comentario de este capítulo</button>
@@ -631,6 +635,7 @@ function vBible(V){
     $('#fsP').onclick = () => { setProf({fs:Math.min(30, S.prof.fs + 1)}); render(); };
     $('#thT').onclick = () => { setTheme(theme === 'light' ? 'dark' : 'light'); render(); };
     V.querySelectorAll('[data-lay]').forEach(x => x.onclick = () => { setProf({lay:x.dataset.lay}); render(); });
+    V.querySelectorAll('[data-ff]').forEach(x => x.onclick = () => { setProf({ff:x.dataset.ff}); render(); });
     V.querySelectorAll('[data-hd]').forEach(x => x.onclick = () => { setProf({heads:x.dataset.hd === '1'}); render(); });
   }
   const step = d => { let nb = b, nc = c + d; if(nc < 1){ nb = b - 1; if(nb < 1) return; nc = B[nb-1].length; } else if(nc > B[b-1].length){ nb = b + 1; if(nb > 66) return; nc = 1; } ttsStop(); state.sel = null; state.pick = state.vmenu = state.ropt = false; setProf({last:{b:nb, c:nc}}); render(); window.scrollTo(0, 0); };
