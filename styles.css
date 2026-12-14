@@ -460,3 +460,17 @@ body:has(#vbar) .navf{display:none}
 @media(max-width:420px){.tblegend{columns:1}}
 .rtext.ff-s{font-family:var(--sans)}.rtext.ff-g{font-family:Georgia,"Times New Roman",serif}
 @media (min-width:900px){html.noside .navf.l{left:24px}}
+/* ---- Movimiento en la portada ---- */
+.homehero img{animation:hhZoom 26s ease-in-out infinite alternate;transform-origin:60% 60%;will-change:transform}
+@keyframes hhZoom{from{transform:scale(1) translate(0,0)}to{transform:scale(1.14) translate(-2.5%,-1.5%)}}
+.hh-glow{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60% 55% at 72% 38%,rgba(255,196,110,.38),rgba(255,170,80,0) 70%);mix-blend-mode:screen;animation:hhGlow 7s ease-in-out infinite alternate}
+@keyframes hhGlow{from{opacity:.35}to{opacity:1}}
+.hh-dust{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.hh-dust i{position:absolute;left:var(--x);bottom:-10px;width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,226,170,.85);box-shadow:0 0 6px rgba(255,210,140,.9);opacity:0;animation:hhDust var(--d) linear infinite}
+@keyframes hhDust{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}85%{opacity:.6}100%{transform:translate(var(--w),-420px);opacity:0}}
+.hh-in h1{animation:hhUp 1.2s cubic-bezier(.2,.7,.2,1) both}
+.hh-in .hv{animation:hhUp 1.2s .35s cubic-bezier(.2,.7,.2,1) both;transition:opacity .7s ease,transform .7s ease}
+.hh-in .hv.out{opacity:0;transform:translateY(8px)}
+@keyframes hhUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.homehero:after{z-index:0}
+@media (prefers-reduced-motion:reduce){.homehero img,.hh-glow,.hh-dust i,.hh-in h1,.hh-in .hv{animation:none}.hh-dust{display:none}}

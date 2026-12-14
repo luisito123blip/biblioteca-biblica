@@ -18,7 +18,7 @@ const BOOKS = [
  ['Judas','jud'],['Apocalipsis','ap apoc']
 ];
 const OT = 39;
-const APPV = 13;
+const APPV = 14;
 const NAV = [
  ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
  ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['introducciones','Introducción a los libros'],['nombres','Significado de los nombres'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
@@ -528,9 +528,11 @@ function vHome(V){
   V.innerHTML = `
   <section class="homehero">
     <img src="img/inicio.jpg" alt="Una Biblia abierta sobre una piedra al atardecer">
+    <div class="hh-glow" aria-hidden="true"></div>
+    <div class="hh-dust" aria-hidden="true">${Array.from({length:18}, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${9 + (i * 7) % 9}s;--w:${(i * 37) % 60 - 30}px;--s:${2 + (i % 3)}px;animation-delay:-${(i * 1.7).toFixed(1)}s"></i>`).join('')}</div>
     <div class="hh-in">
       <h1>Estudia la Palabra de Dios en profundidad</h1>
-      <p class="hv">«${esc(hebShort)}…»<span>Hebreos 4:12</span></p>
+      <p class="hv" id="hv" aria-live="polite">«${esc(hebShort)}…»<span>Hebreos 4:12</span></p>
     </div>
   </section>
   <section class="band" style="padding-top:18px"><div class="wrap">
@@ -550,6 +552,14 @@ function vHome(V){
   $('#hCont').onclick = () => openPassage(b, c);
   if(next) $('#hNext').onclick = e => { e.preventDefault(); openPassage(next[0], next[1]); };
   V.querySelectorAll('[data-tile]').forEach(x => x.onclick = () => openTile(x.dataset.tile));
+  clearInterval(window.__hvT);
+  const HV = [[58,4,12],[19,119,105],[43,8,32],[23,40,8],[44,2,38],[19,1,2],[40,4,4]].map(([b, c, v]) => { const t = verseText(vid(b, c, v)).replace(/^[A-ZÁÉÍÓÚÑ]+\.\s+/, ''); const s = t.length > 95 ? t.slice(0, t.lastIndexOf(' ', 92)) + '…' : t; return [s, refName(b, c, v)]; });
+  let hvI = 0;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) window.__hvT = setInterval(() => {
+    const el = $('#hv'); if(!el || route !== 'inicio'){ clearInterval(window.__hvT); return; }
+    hvI = (hvI + 1) % HV.length; el.classList.add('out');
+    setTimeout(() => { el.innerHTML = `«${esc(HV[hvI][0])}»<span>${esc(HV[hvI][1])}</span>`; el.classList.remove('out'); }, 700);
+  }, 8000);
   const cu = $('#chkUpd'); if(cu) cu.onclick = e => { e.preventDefault(); checkUpdate(true); };
   bindInstall(V);
   bindRefs(V);
