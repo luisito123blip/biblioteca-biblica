@@ -18,7 +18,7 @@ const BOOKS = [
  ['Judas','jud'],['Apocalipsis','ap apoc']
 ];
 const OT = 39;
-const APPV = 22;
+const APPV = 23;
 const NAV = [
  ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
  ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['introducciones','Introducción a los libros'],['nombres','Significado de los nombres'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
@@ -669,6 +669,9 @@ function vBible(V){
      <div class="row"><span class="olab">Tipo de letra</span><div class="seg"><button data-ff="" class="${!S.prof.ff ? 'on' : ''}" style="font-family:var(--read)">Clásica</button><button data-ff="s" class="${S.prof.ff === 's' ? 'on' : ''}" style="font-family:var(--sans)">Moderna</button><button data-ff="g" class="${S.prof.ff === 'g' ? 'on' : ''}" style="font-family:Georgia,serif">Georgia</button></div></div>
      <div class="row"><span class="olab">Títulos</span><div class="seg"><button data-hd="1" class="${S.prof.heads !== false ? 'on' : ''}">Mostrar</button><button data-hd="0" class="${S.prof.heads === false ? 'on' : ''}">Ocultar</button></div></div>
      <div class="row"><span class="olab">Palabras de Jesús</span><div class="seg"><button data-wj="1" class="${S.prof.red !== false ? 'on' : ''}"><span class="wj">En rojo</span></button><button data-wj="0" class="${S.prof.red === false ? 'on' : ''}">Normal</button></div></div>
+     ${'speechSynthesis' in window ? (() => { const sx = S.prof.voz || 'm', vs = esVoices(), hayH = vs.some(x => VOZ_H.test(x.name)); return `<div class="row"><span class="olab">Voz al escuchar</span><div class="seg"><button data-voz="m" class="${sx === 'm' && !S.prof.vozN ? 'on' : ''}">Mujer</button><button data-voz="h" class="${sx === 'h' && !S.prof.vozN ? 'on' : ''}">Hombre</button></div><button id="vozT" class="ghost">${ic('play')} Probar</button></div>
+     ${vs.length > 1 ? `<label>Voz del dispositivo<select id="vozN"><option value="">Automática (${sx === 'h' ? 'hombre' : 'mujer'})</option>${vs.map(x => `<option value="${esc(x.name)}" ${S.prof.vozN === x.name ? 'selected' : ''}>${esc(x.name)} · ${esc(x.lang)}</option>`).join('')}</select></label>` : ''}
+     ${sx === 'h' && !S.prof.vozN && vs.length && !hayH ? `<p class="mute small">Este dispositivo no parece tener una voz de hombre en español, así que se usa una voz más grave. Puedes instalar una en los ajustes de «texto a voz» del teléfono o probar las voces de la lista.</p>` : ''}`; })() : ''}
    </div>` : ''}
   </div>
   <section class="band rband"><div class="wrap">
@@ -703,6 +706,9 @@ function vBible(V){
     V.querySelectorAll('[data-ff]').forEach(x => x.onclick = () => { setProf({ff:x.dataset.ff}); render(); });
     V.querySelectorAll('[data-wj]').forEach(x => x.onclick = () => { setProf({red:x.dataset.wj === '1'}); render(); });
     V.querySelectorAll('[data-hd]').forEach(x => x.onclick = () => { setProf({heads:x.dataset.hd === '1'}); render(); });
+    V.querySelectorAll('[data-voz]').forEach(x => x.onclick = () => { ttsStop(); setProf({voz:x.dataset.voz, vozN:''}); render(); });
+    if($('#vozN')) $('#vozN').onchange = e => { ttsStop(); setProf({vozN:e.target.value}); render(); };
+    if($('#vozT')) $('#vozT').onclick = () => { if(TTS.on){ ttsStop(); return; } ttsPlay([['', B[b-1][c-1][0]]]); };
   }
   const step = d => { let nb = b, nc = c + d; if(nc < 1){ nb = b - 1; if(nb < 1) return; nc = B[nb-1].length; } else if(nc > B[b-1].length){ nb = b + 1; if(nb > 66) return; nc = 1; } ttsStop(); state.sel = null; state.pick = state.vmenu = state.ropt = false; setProf({last:{b:nb, c:nc}}); render(); window.scrollTo(0, 0); };
   $('#prv').onclick = () => step(-1); $('#nxt').onclick = () => step(1);
@@ -749,7 +755,19 @@ function vbar(){
 }
 /* ---- Lectura en voz alta ---- */
 const TTS = {on:false, q:[], i:0};
-function ttsVoice(){ const vs = speechSynthesis.getVoices(); return vs.find(v => /^es(-|_)(MX|US|419)/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null; }
+/* Voz de mujer o de hombre. Usa las voces en español que tenga el dispositivo; los nombres sirven para saber si es masculina.
+   Si no hay ninguna voz de hombre, se simula con un tono más grave. */
+const VOZ_H = /\b(jorge|juan|diego|carlos|pablo|ra[uú]l|[aá]lvaro|dar[ií]o|gerardo|tom[aá]s|emilio|andr[eé]s|mateo|alonso|federico|lorenzo|enrique|antonio|miguel|jos[eé]|luis|manuel|sergio|arnau|eduardo|jaime|alberto|eddy|reed|rocko|grandpa|male|hombre|masculin[ao])\b/i;
+const VOZ_M = /\b(m[oó]nica|paulina|helena|laura|sabina|elvira|dalia|paloma|elena|marisol|luc[ií]a|ximena|camila|valentina|catalina|elsa|isabel|soledad|ana|female|mujer|femenin[ao])\b/i;
+const esVoices = () => ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(v => /^es/i.test(v.lang));
+const pref = vs => vs.find(v => /^es(-|_)(MX|US|419)/i.test(v.lang)) || vs.find(v => /^es(-|_)ES/i.test(v.lang)) || vs[0] || null;
+function ttsVoice(){
+  const vs = esVoices(), sx = S.prof.voz || 'm';
+  if(S.prof.vozN){ const v = vs.find(x => x.name === S.prof.vozN); if(v) return {v, pitch:1}; }
+  if(sx === 'h'){ const v = pref(vs.filter(x => VOZ_H.test(x.name))); return v ? {v, pitch:1} : {v:pref(vs.filter(x => !VOZ_M.test(x.name))) || pref(vs), pitch:.6}; }
+  return {v:pref(vs.filter(x => !VOZ_H.test(x.name))) || pref(vs), pitch:1};
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { if(route === 'biblia' && state.ropt && !TTS.on) render(); };
 function ttsPlay(list){
   if(!('speechSynthesis' in window)){ toast('Este navegador no puede leer en voz alta'); return; }
   speechSynthesis.cancel(); TTS.on = true; TTS.q = list; TTS.i = 0; ttsNext(); if(route === 'biblia'){ const r = $('#rAud'); if(r){ r.innerHTML = ic('stop'); r.classList.add('on'); } vbar(); }
@@ -759,7 +777,7 @@ function ttsNext(){
   if(!TTS.on || TTS.i >= TTS.q.length){ ttsStop(); return; }
   const [id, t] = TTS.q[TTS.i++], el = document.querySelector(`.text .v[data-id="${id}"]`);
   if(el){ el.classList.add('reading'); if(TTS.q.length > 1) el.scrollIntoView({block:'center', behavior:'smooth'}); }
-  const u = new SpeechSynthesisUtterance(t), vo = ttsVoice(); u.lang = vo ? vo.lang : 'es-ES'; if(vo) u.voice = vo; u.rate = .95;
+  const u = new SpeechSynthesisUtterance(t), {v:vo, pitch} = ttsVoice(); u.lang = vo ? vo.lang : 'es-ES'; if(vo) u.voice = vo; u.rate = .95; u.pitch = pitch;
   u.onend = ttsNext; u.onerror = () => ttsStop();
   speechSynthesis.speak(u);
 }
