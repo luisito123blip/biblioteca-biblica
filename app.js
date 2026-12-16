@@ -18,7 +18,7 @@ const BOOKS = [
  ['Judas','jud'],['Apocalipsis','ap apoc']
 ];
 const OT = 39;
-const APPV = 24;
+const APPV = 25;
 const NAV = [
  ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
  ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['introducciones','Introducción a los libros'],['nombres','Significado de los nombres'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
@@ -267,6 +267,11 @@ const VERS = {
  pddpt: {id:'pddpt', name:'Palabra de Dios para ti', abbr:'PDPT', holder:'Palabra de Dios para ti (God\'s Word for You), vía eBible.org', lic:'CC BY-SA 4.0', src:'https://github.com/seven1m/open-bibles', perm:'Licencia libre', date:'Incluida en la app', builtin:true, file:'data/pddpt.json', data:null},
  bes: {id:'bes', name:'La Biblia en Español Sencillo', abbr:'BES', holder:'La Biblia en Español Sencillo, vía eBible.org', lic:'CC BY 4.0', src:'https://github.com/seven1m/open-bibles', perm:'Licencia libre', date:'Incluida en la app', builtin:true, file:'data/bes.json', data:null}
 };
+/* Versiones con derechos de autor: se leen en BibleGateway (con licencia), no se copian en la app */
+const EXTV = [['RVR1960','Reina-Valera 1960'],['TLA','Traducción en Lenguaje Actual'],['DHH','Dios Habla Hoy'],['PDT','Palabra de Dios para Todos'],['LBLA','La Biblia de las Américas']];
+const ENB = 'Genesis Exodus Leviticus Numbers Deuteronomy Joshua Judges Ruth 1Samuel 2Samuel 1Kings 2Kings 1Chronicles 2Chronicles Ezra Nehemiah Esther Job Psalms Proverbs Ecclesiastes SongofSongs Isaiah Jeremiah Lamentations Ezekiel Daniel Hosea Joel Amos Obadiah Jonah Micah Nahum Habakkuk Zephaniah Haggai Zechariah Malachi Matthew Mark Luke John Acts Romans 1Corinthians 2Corinthians Galatians Ephesians Philippians Colossians 1Thessalonians 2Thessalonians 1Timothy 2Timothy Titus Philemon Hebrews James 1Peter 2Peter 1John 2John 3John Jude Revelation'.split(' ');
+const bgUrl = (ver, b, c, v) => 'https://www.biblegateway.com/passage/?search=' + encodeURIComponent(ENB[b-1].replace(/^(\d)/, '$1 ').replace('SongofSongs', 'Song of Songs') + ' ' + c + (v ? ':' + v : '')) + '&version=' + ver;
+const extLinks = (b, c) => `<div class="row" style="flex-wrap:wrap;gap:6px">${EXTV.map(([k, n]) => `<a class="btnl" href="${bgUrl(k, b, c)}" target="_blank" rel="noopener" title="${esc(n)} en BibleGateway">${k}</a>`).join('')}</div>`;
 const LOADING = {};
 function ensureVer(id){
   const x = VERS[id]; if(!x) return Promise.resolve(null);
@@ -666,7 +671,8 @@ function vBible(V){
      ${state.showBooks ? booksIndex() : ''}
    </div>` : ''}
    ${panel === 'ver' ? `<div class="rpanel"><div class="vlist">${vers.map(x => `<button data-ver="${esc(x.id)}" class="${x.id === curVer().id ? 'on' : ''}"><b>${esc(x.abbr)}</b><span>${esc(x.name)}</span><small>${esc(x.lic)}</small></button>`).join('')}</div>
-     <label>Comparar lado a lado con<select id="kSel"><option value="">Sin comparación</option>${vers.filter(x => x.id !== curVer().id).map(x => `<option value="${esc(x.id)}" ${cmp && cmp.id === x.id ? 'selected' : ''}>${esc(x.abbr)} · ${esc(x.name)}</option>`).join('')}</select></label></div>` : ''}
+     <label>Comparar lado a lado con<select id="kSel"><option value="">Sin comparación</option>${vers.filter(x => x.id !== curVer().id).map(x => `<option value="${esc(x.id)}" ${cmp && cmp.id === x.id ? 'selected' : ''}>${esc(x.abbr)} · ${esc(x.name)}</option>`).join('')}</select></label>
+     <span class="mute small">Leer este capítulo en otras versiones (se abre BibleGateway)</span>${extLinks(b, c)}</div>` : ''}
    ${panel === 'opt' ? `<div class="rpanel">
      <div class="row"><span class="olab">Letra</span><button id="fsM" aria-label="Letra más pequeña">A−</button><button id="fsP" aria-label="Letra más grande">A+</button></div>
      <div class="row"><span class="olab">Tema</span><button id="thT">${theme === 'light' ? 'Cambiar a oscuro' : 'Cambiar a claro'}</button></div>
@@ -687,6 +693,7 @@ function vBible(V){
    <div class="chend">
      <button id="mCom">${ic('comentarios')} Comentario de este capítulo</button>
      <button data-intro="${b}">${ic('intro')} Introducción a ${esc(BOOKS[b-1][0])}</button>
+     <details style="width:100%"><summary class="small">Leer en RVR1960, TLA, DHH, PDT o LBLA</summary>${extLinks(b, c)}</details>
      <button class="${isRead ? '' : 'gold'}" id="mRead">${isRead ? '✓ Capítulo leído' : 'Marcar capítulo como leído'}</button>
      <p class="mute small">${esc(curVer().name)} · ${esc(curVer().lic)}.${TIT && S.prof.heads !== false ? ' Títulos de sección: Palabra de Dios para ti (CC BY-SA 4.0).' : ''}</p>
    </div>
@@ -1544,9 +1551,9 @@ function vResources(V){
    </tbody></table></div>
    <div class="note prose" style="margin-top:14px">La app usa solo versiones gratuitas: de dominio público o con licencia abierta. Elige la versión en el lector, o activa «Comparar» para ver la 1909 y la 1865 lado a lado.</div>
 
-   <h2 style="margin-top:34px">Importar otra versión gratuita</h2>
+   <h2 style="margin-top:34px">Importar otra versión</h2>
    <div class="card prose">
-    <p class="small">Solo se aceptan textos de dominio público o con licencia abierta (por ejemplo, CC BY o CC BY-SA). Las versiones con derechos de autor no se pueden importar aquí.</p>
+    <p class="small">Puedes importar textos de dominio público, con licencia abierta o una copia personal tuya de una versión con derechos de autor. Lo importado se guarda solo en este navegador: no se sube a internet ni se comparte con nadie.</p>
     <p class="small mute">Formatos JSON aceptados: (1) <code>{"books":[{"chapters":[{"verses":[{"verse":1,"text":"…"}]}]}]}</code>; (2) una lista de 66 libros, cada uno con sus capítulos como listas de textos; (3) una lista de objetos <code>{"book":1,"chapter":1,"verse":1,"text":"…"}</code> con libro del 1 al 66.</p>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:4px 12px">
      <div><label for="iName">Nombre de la versión</label><input id="iName" placeholder="Ej. Biblia del Oso 1569"></div>
@@ -1554,7 +1561,7 @@ function vResources(V){
      <div><label for="iHold">Titular de derechos</label><input id="iHold" placeholder="Dominio público"></div>
      <div><label for="iLic">Licencia</label><input id="iLic" placeholder="Dominio público"></div>
      <div><label for="iSrc">URL de la fuente</label><input id="iSrc" placeholder="https://…"></div>
-     <div><label for="iPerm">Estado del permiso</label><select id="iPerm"><option value="">Elige…</option><option>Dominio público</option><option>Licencia abierta (CC BY, CC BY-SA u otra libre)</option></select></div>
+     <div><label for="iPerm">Estado del permiso</label><select id="iPerm"><option value="">Elige…</option><option>Dominio público</option><option>Licencia abierta (CC BY, CC BY-SA u otra libre)</option><option>Copia personal (solo en este dispositivo)</option></select></div>
     </div>
     <label for="iFile">Archivo JSON</label><input id="iFile" type="file" accept=".json,application/json">
     <div id="iRep" style="margin-top:12px"></div>
