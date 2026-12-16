@@ -18,7 +18,7 @@ const BOOKS = [
  ['Judas','jud'],['Apocalipsis','ap apoc']
 ];
 const OT = 39;
-const APPV = 27;
+const APPV = 28;
 const NAV = [
  ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
  ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['introducciones','Introducción a los libros'],['nombres','Significado de los nombres'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
@@ -287,8 +287,8 @@ function idb(){
   if(IDB) return IDB;
   IDB = new Promise((res, rej) => {
     try{
-      const r = indexedDB.open('biblioteca-biblica', 1);
-      r.onupgradeneeded = () => r.result.createObjectStore('versions', {keyPath:'id'});
+      const r = indexedDB.open('biblioteca-biblica', 2);
+      r.onupgradeneeded = () => { const d = r.result; if(!d.objectStoreNames.contains('versions')) d.createObjectStore('versions', {keyPath:'id'}); if(!d.objectStoreNames.contains('audio')) d.createObjectStore('audio'); };
       r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
     }catch(e){ rej(e); }
   });
@@ -704,7 +704,8 @@ function vBible(V){
      <div class="row"><span class="olab">Títulos</span><div class="seg"><button data-hd="1" class="${S.prof.heads !== false ? 'on' : ''}">Mostrar</button><button data-hd="0" class="${S.prof.heads === false ? 'on' : ''}">Ocultar</button></div></div>
      <div class="row"><span class="olab">Palabras difíciles</span><div class="seg"><button data-gl="1" class="${S.prof.glos !== false ? 'on' : ''}"><span class="gw">Subrayar</span></button><button data-gl="0" class="${S.prof.glos === false ? 'on' : ''}">No</button></div></div>
      <div class="row"><span class="olab">Palabras de Jesús</span><div class="seg"><button data-wj="1" class="${S.prof.red !== false ? 'on' : ''}"><span class="wj">En rojo</span></button><button data-wj="0" class="${S.prof.red === false ? 'on' : ''}">Normal</button></div></div>
-     ${'speechSynthesis' in window ? (() => { const sx = S.prof.voz || 'm', vs = esVoices(), hayH = vs.some(x => VOZ_H.test(x.name)); return `<div class="row"><span class="olab">Voz al escuchar</span><div class="seg"><button data-voz="m" class="${sx === 'm' && !S.prof.vozN ? 'on' : ''}">Mujer</button><button data-voz="h" class="${sx === 'h' && !S.prof.vozN ? 'on' : ''}">Hombre</button></div><button id="vozT" class="ghost">${ic('play')} Probar</button></div>
+     <div class="row"><span class="olab">Voz ElevenLabs</span><span class="small ${elOn() ? '' : 'mute'}">${(() => { const c = EL.get(); return c && c.key && c.voice ? esc(c.name || c.voice) + (c.on ? ' · activada' : ' · desactivada') : 'Sin configurar'; })()}</span><button id="elCfg" class="ghost">Configurar</button></div>
+     ${'speechSynthesis' in window && !elOn() ? (() => { const sx = S.prof.voz || 'm', vs = esVoices(), hayH = vs.some(x => VOZ_H.test(x.name)); return `<div class="row"><span class="olab">Voz al escuchar</span><div class="seg"><button data-voz="m" class="${sx === 'm' && !S.prof.vozN ? 'on' : ''}">Mujer</button><button data-voz="h" class="${sx === 'h' && !S.prof.vozN ? 'on' : ''}">Hombre</button></div><button id="vozT" class="ghost">${ic('play')} Probar</button></div>
      ${vs.length > 1 ? `<label>Voz del dispositivo<select id="vozN"><option value="">Automática (${sx === 'h' ? 'hombre' : 'mujer'})</option>${vs.map(x => `<option value="${esc(x.name)}" ${S.prof.vozN === x.name ? 'selected' : ''}>${esc(x.name)} · ${esc(x.lang)}</option>`).join('')}</select></label>` : ''}
      ${sx === 'h' && !S.prof.vozN && vs.length && !hayH ? `<p class="mute small">Este dispositivo no parece tener una voz de hombre en español, así que se usa una voz más grave. Puedes instalar una en los ajustes de «texto a voz» del teléfono o probar las voces de la lista.</p>` : ''}`; })() : ''}
    </div>` : ''}
@@ -745,6 +746,7 @@ function vBible(V){
     V.querySelectorAll('[data-hd]').forEach(x => x.onclick = () => { setProf({heads:x.dataset.hd === '1'}); render(); });
     V.querySelectorAll('[data-voz]').forEach(x => x.onclick = () => { ttsStop(); setProf({voz:x.dataset.voz, vozN:''}); render(); });
     if($('#vozN')) $('#vozN').onchange = e => { ttsStop(); setProf({vozN:e.target.value}); render(); };
+    $('#elCfg').onclick = elConfig;
     if($('#vozT')) $('#vozT').onclick = () => { if(TTS.on){ ttsStop(); return; } ttsPlay([['', B[b-1][c-1][0]]]); };
   }
   const step = d => { let nb = b, nc = c + d; if(nc < 1){ nb = b - 1; if(nb < 1) return; nc = B[nb-1].length; } else if(nc > B[b-1].length){ nb = b + 1; if(nb > 66) return; nc = 1; } ttsStop(); state.sel = null; state.pick = state.vmenu = state.ropt = false; setProf({last:{b:nb, c:nc}}); render(); window.scrollTo(0, 0); };
@@ -822,7 +824,68 @@ function ttsVoice(){
   return {v:pref(vs.filter(x => !VOZ_H.test(x.name))) || pref(vs), pitch:1};
 }
 if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { if(route === 'biblia' && state.ropt && !TTS.on) render(); };
+/* Voz de ElevenLabs: la clave se guarda solo en este navegador (no en la cuenta ni en el repositorio).
+   El audio de cada versículo se pide una vez y queda guardado en el dispositivo. */
+const EL = {get(){ try{ return JSON.parse(localStorage.getItem('bb.el') || 'null'); }catch(e){ return null; } }, set(o){ try{ if(o) localStorage.setItem('bb.el', JSON.stringify(o)); else localStorage.removeItem('bb.el'); }catch(e){} }};
+const elOn = () => { const c = EL.get(); return !!(c && c.on && c.key && c.voice); };
+const elClean = t => String(t).replace(/\[|\]/g, '').replace(/(^|[\s¿¡«(])á(?=[\s,.;:])/g, '$1a').replace(/(^|[\s¿¡«(])Á(?=[\s,.;:])/g, '$1A').replace(/(^|\s)ó(?=\s)/g, '$1o').replace(/(^|\s)é(?=\s)/g, '$1e');
+async function audioGet(k){ const d = await idb(); return new Promise(res => { const q = d.transaction('audio').objectStore('audio').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); }
+async function audioPut(k, blob){ try{ const d = await idb(); d.transaction('audio', 'readwrite').objectStore('audio').put(blob, k); }catch(e){} }
+async function elAudio(text){
+  const c = EL.get(), t = elClean(text), k = c.voice + '|' + t;
+  const hit = await audioGet(k); if(hit) return hit;
+  const r = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(c.voice) + '?output_format=mp3_44100_128', {method:'POST', headers:{'xi-api-key':c.key, 'Content-Type':'application/json', 'Accept':'audio/mpeg'}, body:JSON.stringify({text:t, model_id:c.model || 'eleven_multilingual_v2', language_code:'es'})});
+  if(!r.ok){ let m = ''; try{ const j = await r.json(); m = j.detail && (j.detail.message || j.detail.status || j.detail) || ''; }catch(e){} const err = new Error(typeof m === 'string' ? m : ''); err.status = r.status; throw err; }
+  const blob = await r.blob(); audioPut(k, blob); return blob;
+}
+const ELP = {audio:null, pre:{}};
+function elNext(){
+  document.querySelectorAll('.v.reading').forEach(x => x.classList.remove('reading'));
+  if(!TTS.on || TTS.i >= TTS.q.length){ ttsStop(); return; }
+  const idx = TTS.i++, [id, t] = TTS.q[idx], el = document.querySelector(`.text .v[data-id="${id}"]`);
+  if(el){ el.classList.add('reading'); if(TTS.q.length > 1) el.scrollIntoView({block:'center', behavior:'smooth'}); }
+  const get = i => ELP.pre[i] || (ELP.pre[i] = elAudio(TTS.q[i][1]));
+  const run = TTS.run;
+  get(idx).then(blob => {
+    if(!TTS.on || run !== TTS.run) return;
+    if(idx + 1 < TTS.q.length) get(idx + 1).catch(() => {});
+    const a = ELP.audio = new Audio(URL.createObjectURL(blob));
+    a.onended = () => { URL.revokeObjectURL(a.src); delete ELP.pre[idx]; elNext(); };
+    a.onerror = () => ttsStop();
+    a.play().catch(() => { toast('Toca de nuevo el botón para escuchar'); ttsStop(); });
+  }).catch(e => {
+    if(run !== TTS.run) return;
+    ttsStop();
+    toast(e.status === 401 ? 'ElevenLabs no aceptó la clave. Revísala en AA → Voz ElevenLabs.' : e.status === 402 || /quota|credit/i.test(e.message) ? 'Se acabaron los créditos de ElevenLabs.' : e.status === 404 ? 'ElevenLabs no encontró esa voz. Revisa el ID de la voz.' : 'No se pudo usar la voz de ElevenLabs' + (e.message ? ': ' + e.message : '') + '. Revisa tu conexión.');
+  });
+}
+function elConfig(){
+  const c = EL.get() || {};
+  sheet(`<h3>Voz de ElevenLabs</h3>
+   <p class="small">La Biblia se leerá con una voz de ElevenLabs. Necesitas una cuenta en elevenlabs.io: cada versículo que escuchas gasta créditos de tu cuenta la primera vez; después queda guardado en este dispositivo y ya no gasta.</p>
+   <label for="elKey">Clave de la API (API key)</label><input id="elKey" type="password" autocomplete="off" placeholder="sk_…" value="${esc(c.key || '')}">
+   <p class="small mute">En elevenlabs.io: tu perfil → <b>API Keys</b> → crear clave. Se guarda solo en este navegador; no se sube a tu cuenta ni a internet.</p>
+   <label for="elVoice">ID de la voz (Voice ID)</label><input id="elVoice" autocomplete="off" placeholder="Ej. 21m00Tcm4TlvDq8ikWAM" value="${esc(c.voice || '')}">
+   <p class="small mute">En ElevenLabs, abre la voz que quieres (en <b>My Voices</b>; si es de la biblioteca, primero agrégala a tus voces), toca los tres puntos y elige <b>Copy voice ID</b>.</p>
+   <label for="elModel">Modelo</label><select id="elModel"><option value="eleven_multilingual_v2" ${(c.model || 'eleven_multilingual_v2') === 'eleven_multilingual_v2' ? 'selected' : ''}>Multilingual v2 (mejor calidad)</option><option value="eleven_flash_v2_5" ${c.model === 'eleven_flash_v2_5' ? 'selected' : ''}>Flash v2.5 (más rápido, gasta la mitad)</option></select>
+   <div id="elRep" class="small" style="margin-top:10px"></div>
+   <div class="row" style="margin-top:10px"><button class="pri" id="elSave">Guardar y probar</button>${c.key ? `<button id="elOff">${c.on ? 'Desactivar (usar la voz del teléfono)' : 'Activar'}</button><button class="ghost" id="elDel">Borrar clave</button>` : ''}<button id="shX">Cerrar</button></div>`);
+  $('#elSave').onclick = async () => {
+    const key = $('#elKey').value.trim(), voice = $('#elVoice').value.trim(), model = $('#elModel').value, rep = $('#elRep');
+    if(!key || !voice){ toast('Escribe la clave y el ID de la voz'); return; }
+    rep.textContent = 'Comprobando…';
+    let name = '';
+    try{ const r = await fetch('https://api.elevenlabs.io/v1/voices/' + encodeURIComponent(voice), {headers:{'xi-api-key':key}}); if(r.ok){ name = (await r.json()).name || ''; } else if(r.status === 401){ rep.textContent = 'ElevenLabs no aceptó la clave. Cópiala de nuevo.'; return; } else if(r.status === 404 || r.status === 400){ rep.textContent = 'No se encontró una voz con ese ID en tu cuenta.'; return; } }catch(e){ rep.textContent = 'No se pudo conectar con ElevenLabs. Revisa tu conexión.'; return; }
+    EL.set({key, voice, model, name, on:true});
+    rep.textContent = 'Listo' + (name ? ': voz «' + name + '»' : '') + '. Probando…';
+    ttsPlay([['', 'En el principio era el Verbo, y el Verbo era con Dios, y el Verbo era Dios.']]);
+    if(route === 'biblia') setTimeout(render, 50);
+  };
+  if($('#elOff')) $('#elOff').onclick = () => { const o = EL.get(); o.on = !o.on; EL.set(o); ttsStop(); closeSheet(); toast(o.on ? 'Voz de ElevenLabs activada' : 'Se usará la voz del teléfono'); render(); };
+  if($('#elDel')) $('#elDel').onclick = () => { EL.set(null); ttsStop(); closeSheet(); toast('Clave borrada de este navegador'); render(); };
+}
 function ttsPlay(list){
+  if(elOn()){ ttsStop(); TTS.on = true; TTS.run = (TTS.run || 0) + 1; ELP.pre = {}; TTS.q = list; TTS.i = 0; elNext(); if(route === 'biblia'){ const r = $('#rAud'); if(r){ r.innerHTML = ic('stop'); r.classList.add('on'); } vbar(); } return; }
   if(!('speechSynthesis' in window)){ toast('Este navegador no puede leer en voz alta'); return; }
   speechSynthesis.cancel(); TTS.on = true; TTS.q = list; TTS.i = 0; ttsNext(); if(route === 'biblia'){ const r = $('#rAud'); if(r){ r.innerHTML = ic('stop'); r.classList.add('on'); } vbar(); }
 }
@@ -836,7 +899,8 @@ function ttsNext(){
   speechSynthesis.speak(u);
 }
 function ttsStop(){
-  const was = TTS.on; TTS.on = false; TTS.q = [];
+  const was = TTS.on; TTS.on = false; TTS.q = []; TTS.run = (TTS.run || 0) + 1; ELP.pre = {};
+  if(ELP.audio){ try{ ELP.audio.pause(); }catch(e){} ELP.audio = null; }
   try{ speechSynthesis.cancel(); }catch(e){}
   document.querySelectorAll('.v.reading').forEach(x => x.classList.remove('reading'));
   if(was && route === 'biblia'){ const r = $('#rAud'); if(r){ r.innerHTML = ic('audio'); r.classList.remove('on'); } vbar(); }
