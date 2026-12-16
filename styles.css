@@ -477,3 +477,12 @@ body:has(#vbar) .navf{display:none}
 @keyframes hhUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .homehero:after{z-index:0}
 @media (prefers-reduced-motion:reduce){.homehero img,.hh-glow,.hh-dust i,.hh-in h1,.hh-in .hv{animation:none}.hh-dust{display:none}}
+/* Palabras difíciles */
+.gw{text-decoration:underline dotted color-mix(in srgb,var(--goldt) 70%,transparent);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help}
+#gpop{position:absolute;z-index:30;background:light-dark(#fffdf7,#13233a);color:inherit;border:1px solid var(--gold);border-radius:12px;padding:12px 14px;box-shadow:0 12px 34px rgba(0,0,0,.35);font-family:var(--sans);font-size:15px;line-height:1.45}
+#gpop b{color:var(--goldt);font-size:16px}
+#gpop p{margin:4px 0 0}
+#gpop button{margin-top:8px;font-size:13px}
+.item.xr{display:block;text-decoration:none;color:inherit}
+.item.xr b{display:block;color:var(--goldt);margin-bottom:2px}
+.item.xr span{font-family:var(--read)}

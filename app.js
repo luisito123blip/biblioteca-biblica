@@ -18,7 +18,7 @@ const BOOKS = [
  ['Judas','jud'],['Apocalipsis','ap apoc']
 ];
 const OT = 39;
-const APPV = 26;
+const APPV = 27;
 const NAV = [
  ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
  ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['introducciones','Introducción a los libros'],['nombres','Significado de los nombres'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
@@ -53,7 +53,8 @@ const ICP = {
  comentarios:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
  der:'<path d="M9 5l7 7-7 7"/>',
  play:'<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',
- cerrar:'<path d="M6 6l12 12M18 6L6 18"/>'
+ cerrar:'<path d="M6 6l12 12M18 6L6 18"/>',
+ citas:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
 };
 const ic = (n, cls) => `<svg class="ic ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICP[n] || ''}</svg>`;
 const PENDING = [];
@@ -634,7 +635,28 @@ function redRanges(t, w){
   }
   return out.map(([a, z]) => { while(a < z && t[a] === ' ') a++; while(z > a && t[z-1] === ' ') z--; return [a, z]; }).filter(([a, z]) => z > a);
 }
-function vtxt(b, c, v, t){
+/* Palabras difíciles: se subrayan en el texto y al tocarlas se ve su significado */
+let GLOS = [], GIDX = {};
+const GSKIP = new Set(['a', 'mas', 'haz', 'vaso']);
+const GTERM = new Set(['Justificar', 'Santidad / santificación', 'Redención', 'Propiciación', 'Expiación', 'Regeneración', 'Adopción', 'Predestinar', 'Escogidos', 'Concupiscencia', 'Fornicación', 'Idolatría', 'Hipócrita', 'Unigénito', 'Plenitud', 'Divinidad (Deidad)', 'Benignidad', 'Templanza', 'Mansedumbre', 'Hosanna', 'Aleluya', 'Consolador', 'Reconciliación', 'Misterio', 'Parábola', 'Pacto / testamento', 'Diácono', 'Obispo']);
+function glosWrap(h){
+  if(S.prof.glos === false || !GLOS.length) return h;
+  return h.split(/(<[^>]*>|&[a-z#0-9]+;)/i).map(p => p[0] === '<' || p[0] === '&' ? p : p.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g, w => { const i = GIDX[norm(w)]; return i === undefined ? w : `<span class="gw" data-g="${i}">${w}</span>`; })).join('');
+}
+function glosPop(el){
+  const e = GLOS[+el.dataset.g]; if(!e) return;
+  let p = $('#gpop'); if(!p){ p = document.createElement('div'); p.id = 'gpop'; p.setAttribute('role', 'dialog'); document.body.appendChild(p); }
+  p.innerHTML = `<b>${esc(e.w)}</b><p>${esc(e.d)}</p>${e.o && e.o.length ? `<button class="ghost" data-sn="${esc(e.o[0].n)}">Ver la palabra original (Strong ${esc(e.o[0].n)})</button>` : ''}`;
+  bindStrong(p);
+  const r = el.getBoundingClientRect(), W = Math.min(340, innerWidth - 20);
+  p.style.width = W + 'px'; p.style.left = Math.max(10, Math.min(innerWidth - W - 10, r.left + r.width / 2 - W / 2)) + 'px';
+  const below = r.bottom + 8 + p.offsetHeight < innerHeight - 140;
+  p.style.top = (below ? r.bottom + 8 : Math.max(10, r.top - p.offsetHeight - 8)) + scrollY + 'px';
+}
+const glosClose = () => { const p = $('#gpop'); if(p) p.remove(); };
+document.addEventListener('click', e => { if(!e.target.closest('#gpop') && !e.target.closest('.gw')) glosClose(); });
+function vtxt(b, c, v, t){ return glosWrap(vtxt0(b, c, v, t)); }
+function vtxt0(b, c, v, t){
   const w = S.prof.red !== false && WJ && b >= 40 && WJ[b + '-' + c + '-' + v];
   if(!w) return esc(t);
   let o = '', p = 0; redRanges(t, w).forEach(([a, z]) => { o += esc(t.slice(p, a)) + '<span class="wj">' + esc(t.slice(a, z)) + '</span>'; p = z; });
@@ -680,6 +702,7 @@ function vBible(V){
      <div class="row"><span class="olab">Versículos</span><div class="seg"><button data-lay="v" class="${S.prof.lay !== 'p' ? 'on' : ''}">Separados</button><button data-lay="p" class="${S.prof.lay === 'p' ? 'on' : ''}">En párrafo</button></div></div>
      <div class="row"><span class="olab">Tipo de letra</span><div class="seg"><button data-ff="" class="${!S.prof.ff ? 'on' : ''}" style="font-family:var(--read)">Clásica</button><button data-ff="s" class="${S.prof.ff === 's' ? 'on' : ''}" style="font-family:var(--sans)">Moderna</button><button data-ff="g" class="${S.prof.ff === 'g' ? 'on' : ''}" style="font-family:Georgia,serif">Georgia</button></div></div>
      <div class="row"><span class="olab">Títulos</span><div class="seg"><button data-hd="1" class="${S.prof.heads !== false ? 'on' : ''}">Mostrar</button><button data-hd="0" class="${S.prof.heads === false ? 'on' : ''}">Ocultar</button></div></div>
+     <div class="row"><span class="olab">Palabras difíciles</span><div class="seg"><button data-gl="1" class="${S.prof.glos !== false ? 'on' : ''}"><span class="gw">Subrayar</span></button><button data-gl="0" class="${S.prof.glos === false ? 'on' : ''}">No</button></div></div>
      <div class="row"><span class="olab">Palabras de Jesús</span><div class="seg"><button data-wj="1" class="${S.prof.red !== false ? 'on' : ''}"><span class="wj">En rojo</span></button><button data-wj="0" class="${S.prof.red === false ? 'on' : ''}">Normal</button></div></div>
      ${'speechSynthesis' in window ? (() => { const sx = S.prof.voz || 'm', vs = esVoices(), hayH = vs.some(x => VOZ_H.test(x.name)); return `<div class="row"><span class="olab">Voz al escuchar</span><div class="seg"><button data-voz="m" class="${sx === 'm' && !S.prof.vozN ? 'on' : ''}">Mujer</button><button data-voz="h" class="${sx === 'h' && !S.prof.vozN ? 'on' : ''}">Hombre</button></div><button id="vozT" class="ghost">${ic('play')} Probar</button></div>
      ${vs.length > 1 ? `<label>Voz del dispositivo<select id="vozN"><option value="">Automática (${sx === 'h' ? 'hombre' : 'mujer'})</option>${vs.map(x => `<option value="${esc(x.name)}" ${S.prof.vozN === x.name ? 'selected' : ''}>${esc(x.name)} · ${esc(x.lang)}</option>`).join('')}</select></label>` : ''}
@@ -717,6 +740,7 @@ function vBible(V){
     $('#thT').onclick = () => { setTheme(theme === 'light' ? 'dark' : 'light'); render(); };
     V.querySelectorAll('[data-lay]').forEach(x => x.onclick = () => { setProf({lay:x.dataset.lay}); render(); });
     V.querySelectorAll('[data-ff]').forEach(x => x.onclick = () => { setProf({ff:x.dataset.ff}); render(); });
+    V.querySelectorAll('[data-gl]').forEach(x => x.onclick = () => { setProf({glos:x.dataset.gl === '1'}); render(); });
     V.querySelectorAll('[data-wj]').forEach(x => x.onclick = () => { setProf({red:x.dataset.wj === '1'}); render(); });
     V.querySelectorAll('[data-hd]').forEach(x => x.onclick = () => { setProf({heads:x.dataset.hd === '1'}); render(); });
     V.querySelectorAll('[data-voz]').forEach(x => x.onclick = () => { ttsStop(); setProf({voz:x.dataset.voz, vozN:''}); render(); });
@@ -728,12 +752,28 @@ function vBible(V){
   $('#mCom').onclick = () => openComment(b, c, state.sel && state.sel.startsWith(b + '-' + c + '-') ? pv(state.sel)[2] : 0);
   if(b === 1 && c === 1) $('#prv').hidden = true; if(b === 66 && c === B[65].length) $('#nxt').hidden = true;
   $('#mRead').onclick = () => { const r = Object.assign({}, S.prof.read); if(r[b + '-' + c]) delete r[b + '-' + c]; else r[b + '-' + c] = 1; setProf({read:r}, true); toast(r[b + '-' + c] ? 'Capítulo marcado como leído' : 'Marca quitada'); render(); };
-  V.querySelectorAll('.text .v[data-id]').forEach(s => s.onclick = () => selectVerse(s.dataset.id));
+  V.querySelectorAll('.text .v[data-id]').forEach(s => s.onclick = verseClick);
   V.querySelectorAll('[data-book]').forEach(x => x.onclick = () => { state.showBooks = false; state.pick = false; setProf({last:{b:+x.dataset.book, c:1}}); render(); });
   vbar();
 }
 function setTheme(t){ document.documentElement.dataset.theme = t; try{ localStorage.setItem('bb.theme', t); }catch(e){} }
 try{ setTheme(localStorage.getItem('bb.theme') || 'dark'); }catch(e){ setTheme('dark'); }
+function verseClick(e){ const g = e.target.closest('.gw'); if(g){ e.stopPropagation(); glosPop(g); return; } glosClose(); selectVerse(this.dataset.id); }
+/* Versículos relacionados (referencias cruzadas de OpenBible.info, CC BY) */
+const XR = {};
+const loadXR = b => XR[b] || (XR[b] = fetch('data/xref/' + b + '.json?v=' + APPV).then(r => { if(!r.ok) throw 0; return r.json(); }).catch(() => { delete XR[b]; return null; }));
+async function xrefsHtml(id){
+  const [b, c, v] = pv(id), d = await loadXR(b), L = d && d[c + ':' + v] || [];
+  if(!L.length) return '<p class="mute">No hay versículos relacionados registrados para este versículo.</p>';
+  const B = BIBLE();
+  return '<div class="list">' + L.map(([b2, c2, v2, e2]) => { const ch = B[b2-1] && B[b2-1][c2-1]; if(!ch || !ch[v2-1]) return ''; const end = Math.min(e2 || v2, ch.length), tx = ch.slice(v2 - 1, end).join(' '); return `<a href="#" class="item xr" data-ref="${vid(b2, c2, v2)}"><b>${esc(refName(b2, c2, v2) + (end > v2 ? '-' + end : ''))}</b><span>${esc(tx.length > 260 ? tx.slice(0, 260) + '…' : tx)}</span></a>`; }).join('') + '</div>';
+}
+async function openXrefs(id){
+  const [b, c, v] = pv(id);
+  sheet(`<h3>Versículos relacionados con ${esc(refName(b, c, v))}</h3><p style="font-family:var(--read)">${esc(verseText(id))}</p><div id="xrL"><p class="mute">Cargando…</p></div><p class="small mute" style="margin-top:12px">Referencias cruzadas: OpenBible.info (CC BY), ordenadas de la más a la menos votada. Texto: ${esc(curVer().abbr)}.</p><div class="row"><button id="shX">Cerrar</button></div>`);
+  const h = await xrefsHtml(id), box = $('#xrL'); if(!box) return; box.innerHTML = h;
+  box.querySelectorAll('[data-ref]').forEach(a => a.onclick = e => { e.preventDefault(); closeSheet(); const [b2, c2, v2] = pv(a.dataset.ref); openPassage(b2, c2, v2); });
+}
 function selectVerse(id){
   state.sel = state.sel === id ? null : id;
   document.querySelectorAll('.text .v.sel').forEach(x => x.classList.remove('sel'));
@@ -752,7 +792,7 @@ function vbar(){
     <button data-a="aud">${ic(TTS.on ? 'stop' : 'audio')}<span>${TTS.on ? 'Detener' : 'Audio'}</span></button>
     <button data-a="nota">${ic('notas')}<span>Nota</span></button>
     <button data-a="bm" class="${bm ? 'on' : ''}">${ic('marcador')}<span>${bm ? 'Marcado' : 'Marcar'}</span></button>
-    <button data-a="sh">${ic('compartir')}<span>Compartir</span></button>
+    <button data-a="xr">${ic('citas')}<span>Relacionados</span></button>
     <button data-a="orig">${ic('strong')}<span>${ot ? 'Hebreo' : 'Griego'}</span></button>
     <button data-a="mas">${ic('mas')}<span>Más</span></button>
    </div>`;
@@ -761,9 +801,10 @@ function vbar(){
     const a = x.dataset.a, t = verseText(id), ref = refName(b, c, v);
     if(a === 'aud'){ if(TTS.on) ttsStop(); else ttsPlay([[id, t]]); }
     else if(a === 'nota' || a === 'mas') verseMenu(id, a === 'nota');
-    else if(a === 'bm'){ if(S.bookmarks[id]){ del('bookmarks', id); toast('Marcador quitado'); } else { put('bookmarks', id, {ref:id, t:now()}); toast('Marcador agregado'); } const el = document.querySelector(`.text .v[data-id="${id}"]`); if(el) el.outerHTML = verseSpan(b, c, v, t); const n = document.querySelector(`.text .v[data-id="${id}"]`); if(n) n.onclick = () => selectVerse(id); vbar(); }
+    else if(a === 'bm'){ if(S.bookmarks[id]){ del('bookmarks', id); toast('Marcador quitado'); } else { put('bookmarks', id, {ref:id, t:now()}); toast('Marcador agregado'); } const el = document.querySelector(`.text .v[data-id="${id}"]`); if(el) el.outerHTML = verseSpan(b, c, v, t); const n = document.querySelector(`.text .v[data-id="${id}"]`); if(n) n.onclick = verseClick; vbar(); }
     else if(a === 'sh'){ const txt = `«${t}» ${ref} (${curVer().abbr})`; if(navigator.share) navigator.share({text:txt}).catch(() => {}); else copyText(txt); }
     else if(a === 'orig') openOrig(id);
+    else if(a === 'xr') openXrefs(id);
   });
 }
 /* ---- Lectura en voz alta ---- */
@@ -878,7 +919,7 @@ function verseMenu(id, focusNote){
   const [b, c, v] = pv(id), t = verseText(id), ref = refName(b, c, v);
   const notes = Object.entries(S.notes).filter(([, n]) => n.ref === id);
   sheet(`<h3>${esc(ref)}</h3><p style="font-family:var(--read)">${esc(t)}</p>
-   <div class="row"><button class="pri" id="mBm">${S.bookmarks[id] ? 'Quitar marcador' : 'Agregar marcador'}</button><button id="mCp">Copiar versículo</button><button id="mAs">Preguntar al asistente</button><button id="mCm">Comentario bíblico</button></div>
+   <div class="row"><button class="pri" id="mBm">${S.bookmarks[id] ? 'Quitar marcador' : 'Agregar marcador'}</button><button id="mCp">Copiar versículo</button><button id="mSh">Compartir</button><button id="mXr">Versículos relacionados</button><button id="mAs">Preguntar al asistente</button><button id="mCm">Comentario bíblico</button></div>
    <label>Resaltar</label><div class="row">${[1,2,3].map(k => `<button class="sw" style="background:var(--h${k})" data-h="${k}" aria-label="Color ${k}"></button>`).join('')}<button data-h="0">Quitar</button></div>
    <label for="nTxt">Nueva nota</label><textarea id="nTxt" placeholder="Observación, pregunta, aplicación…"></textarea>
    <label for="nTags">Etiquetas (separadas por coma)</label><input id="nTags" placeholder="doctrina, predicación">
@@ -892,6 +933,8 @@ function verseMenu(id, focusNote){
   bindStrong($('#sheet')); $('#sheet').querySelectorAll('[data-ref]').forEach(a => a.onclick = e => { e.preventDefault(); closeSheet(); const [b2, c2, v2] = pv(a.dataset.ref); openPassage(b2, c2, v2); });
   $('#mBm').onclick = () => { if(S.bookmarks[id]) del('bookmarks', id); else put('bookmarks', id, {ref:id, t:now()}); closeSheet(); render(); };
   $('#mCp').onclick = () => copyText(`«${t}» ${ref} (${curVer().abbr})`);
+  $('#mSh').onclick = () => { const txt = `«${t}» ${ref} (${curVer().abbr})`; if(navigator.share) navigator.share({text:txt}).catch(() => {}); else copyText(txt); };
+  $('#mXr').onclick = () => openXrefs(id);
   $('#mCm').onclick = () => { closeSheet(); openComment(b, c, v); };
   $('#mAs').onclick = () => { closeSheet(); state.prefill = `Explica ${ref} en su contexto.`; go('asistente'); };
   document.querySelectorAll('#sheet [data-h]').forEach(x => x.onclick = () => { const k = +x.dataset.h; if(k) put('highlights', id, {ref:id, color:k, t:now()}); else del('highlights', id); closeSheet(); render(); });
@@ -1848,6 +1891,7 @@ async function loadBible(){
   try{ VERS.rv1909.data = await loadBible(); }
   catch(e){ $('#prog').textContent = 'No se pudo cargar. Recarga la página.'; return; }
   try{ const r = await fetch('data/diccionario.json'); DICT = await r.json(); DICT.forEach((e, i) => e.f.forEach(f => (DIDX[f] = DIDX[f] || []).push(i))); }catch(e){}
+  try{ const r = await fetch('data/glosario.json?v=' + APPV); GLOS = await r.json(); DICT.filter(e => (e.a || GTERM.has(e.w)) && !e.f.some(f => GSKIP.has(f))).forEach(e => GLOS.push({w:e.w, f:e.f, d:e.d, o:e.o})); GLOS.forEach((e, i) => e.f.forEach(f => { if(!GSKIP.has(f) && GIDX[f] === undefined) GIDX[f] = i; })); }catch(e){}
   try{ (await idbAll()).forEach(x => { if(x && x.id && x.data) VERS[x.id] = x; }); }catch(e){}
   for(const id of [S.prof.ver, S.prof.cmp]) if(id && VERS[id] && !VERS[id].data) await ensureVer(id);
   render();
