@@ -18,7 +18,7 @@ const BOOKS = [
  ['Judas','jud'],['Apocalipsis','ap apoc']
 ];
 const OT = 39;
-const APPV = 25;
+const APPV = 26;
 const NAV = [
  ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
  ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['introducciones','Introducción a los libros'],['nombres','Significado de los nombres'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
@@ -265,6 +265,7 @@ const VERS = {
  rv1909: {id:'rv1909', name:'Reina-Valera 1909', abbr:'RV1909', holder:'Dominio público', lic:'Dominio público', src:'https://github.com/scrollmapper/bible_databases', perm:'Gratuita', date:'Incluida en la app', builtin:true, file:'data/rv1909.json', data:null},
  rv1865: {id:'rv1865', name:'Reina-Valera 1865', abbr:'RV1865', holder:'Dominio público (edición de 1865 con arreglos ortográficos)', lic:'Dominio público', src:'https://github.com/scrollmapper/bible_databases', perm:'Gratuita', date:'Incluida en la app', builtin:true, file:'data/rv1865.json', data:null},
  pddpt: {id:'pddpt', name:'Palabra de Dios para ti', abbr:'PDPT', holder:'Palabra de Dios para ti (God\'s Word for You), vía eBible.org', lic:'CC BY-SA 4.0', src:'https://github.com/seven1m/open-bibles', perm:'Licencia libre', date:'Incluida en la app', builtin:true, file:'data/pddpt.json', data:null},
+ rvg: {id:'rvg', name:'Reina Valera Gómez', abbr:'RVG', holder:'Dr. Humberto Gómez Caballero (2004, 2010, 2023), vía eBible.org. Se permite reproducirla gratis sin cambiar ninguna palabra; las palabras entre corchetes son añadidas por el traductor', lic:'Distribución gratuita sin cambios (CC BY-NC-ND 4.0)', src:'https://ebible.org/sparvg/copyright.htm', perm:'Licencia libre no comercial', date:'Incluida en la app', builtin:true, file:'data/rvg.json', data:null},
  bes: {id:'bes', name:'La Biblia en Español Sencillo', abbr:'BES', holder:'La Biblia en Español Sencillo, vía eBible.org', lic:'CC BY 4.0', src:'https://github.com/seven1m/open-bibles', perm:'Licencia libre', date:'Incluida en la app', builtin:true, file:'data/bes.json', data:null}
 };
 /* Versiones con derechos de autor: se leen en BibleGateway (con licencia), no se copian en la app */
