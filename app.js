@@ -18,7 +18,7 @@ const BOOKS = [
  ['Judas','jud'],['Apocalipsis','ap apoc']
 ];
 const OT = 39;
-const APPV = 28;
+const APPV = 29;
 const NAV = [
  ['inicio','Inicio'],['biblia','Biblia'],['buscar','Búsqueda y concordancia'],['estudios','Estudios doctrinales'],
  ['notas','Notas y marcadores'],['predicaciones','Predicaciones'],['diccionario','Diccionario y Strong'],['atlas','Atlas bíblico'],['cronologia','Cronología'],['personajes','Personajes y genealogías'],['comentarios','Comentario bíblico'],['introducciones','Introducción a los libros'],['nombres','Significado de los nombres'],['videos','Videos'],['asistente','Asistente de investigación'],['recursos','Versiones, fuentes y datos']
@@ -835,7 +835,7 @@ async function elAudio(text){
   const c = EL.get(), t = elClean(text), k = c.voice + '|' + t;
   const hit = await audioGet(k); if(hit) return hit;
   const r = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(c.voice) + '?output_format=mp3_44100_128', {method:'POST', headers:{'xi-api-key':c.key, 'Content-Type':'application/json', 'Accept':'audio/mpeg'}, body:JSON.stringify({text:t, model_id:c.model || 'eleven_multilingual_v2', language_code:'es'})});
-  if(!r.ok){ let m = ''; try{ const j = await r.json(); m = j.detail && (j.detail.message || j.detail.status || j.detail) || ''; }catch(e){} const err = new Error(typeof m === 'string' ? m : ''); err.status = r.status; throw err; }
+  if(!r.ok){ let m = ''; try{ const tx = await r.text(); try{ const j = JSON.parse(tx), d = j.detail || j; m = typeof d === 'string' ? d : [d.status, d.message].filter(Boolean).join(': ') || tx; }catch(e){ m = tx.slice(0, 200); } }catch(e){} const err = new Error(typeof m === 'string' ? m : ''); err.status = r.status; throw err; }
   const blob = await r.blob(); audioPut(k, blob); return blob;
 }
 const ELP = {audio:null, pre:{}};
@@ -875,10 +875,22 @@ function elConfig(){
     if(!key || !voice){ toast('Escribe la clave y el ID de la voz'); return; }
     rep.textContent = 'Comprobando…';
     let name = '';
-    try{ const r = await fetch('https://api.elevenlabs.io/v1/voices/' + encodeURIComponent(voice), {headers:{'xi-api-key':key}}); if(r.ok){ name = (await r.json()).name || ''; } else if(r.status === 401){ rep.textContent = 'ElevenLabs no aceptó la clave. Cópiala de nuevo.'; return; } else if(r.status === 404 || r.status === 400){ rep.textContent = 'No se encontró una voz con ese ID en tu cuenta.'; return; } }catch(e){ rep.textContent = 'No se pudo conectar con ElevenLabs. Revisa tu conexión.'; return; }
+    try{
+      const r = await fetch('https://api.elevenlabs.io/v1/voices/' + encodeURIComponent(voice), {headers:{'xi-api-key':key}});
+      if(r.ok) name = (await r.json()).name || '';
+      else if(r.status === 401){ let st = ''; try{ const j = await r.json(); st = j.detail && j.detail.status || ''; }catch(e){} if(st !== 'missing_permissions'){ rep.textContent = 'ElevenLabs no aceptó la clave. Cópiala de nuevo, completa.'; return; } }
+    }catch(e){ rep.textContent = 'No se pudo conectar con ElevenLabs. Revisa tu conexión.'; return; }
+    const prev = EL.get(), test = 'En el principio era el Verbo, y el Verbo era con Dios, y el Verbo era Dios.';
     EL.set({key, voice, model, name, on:true});
-    rep.textContent = 'Listo' + (name ? ': voz «' + name + '»' : '') + '. Probando…';
-    ttsPlay([['', 'En el principio era el Verbo, y el Verbo era con Dios, y el Verbo era Dios.']]);
+    rep.textContent = 'Probando la voz…';
+    try{ await elAudio(test); }
+    catch(e){
+      EL.set(prev);
+      rep.innerHTML = '<b>No funcionó.</b> ' + esc(e.status === 401 ? 'La clave no es válida o no tiene permiso de «De texto a voz».' : e.status === 404 ? 'ElevenLabs no encontró esa voz.' : e.status === 402 ? 'Tu plan no permite usar esta voz o no tienes créditos.' : '') + '<br><span class="mute">Mensaje de ElevenLabs (' + (e.status || 'sin conexión') + '): ' + esc(e.message || 'sin detalle') + '</span>';
+      return;
+    }
+    rep.textContent = 'Listo' + (name ? ': voz «' + name + '»' : '') + '.';
+    ttsPlay([['', test]]);
     if(route === 'biblia') setTimeout(render, 50);
   };
   if($('#elOff')) $('#elOff').onclick = () => { const o = EL.get(); o.on = !o.on; EL.set(o); ttsStop(); closeSheet(); toast(o.on ? 'Voz de ElevenLabs activada' : 'Se usará la voz del teléfono'); render(); };
